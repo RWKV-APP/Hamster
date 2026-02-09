@@ -3,12 +3,12 @@ import UIKit
 
 enum AppConstants {
   // AppGroup ID
-  static let appGroupName = "group.dev.fuxiao.app.Hamster"
+  static let appGroupName = "group.com.rwkvos.app.Hamster"
   // iCloud ID
-  static let iCloudID = "iCloud.dev.fuxiao.app.hamsterapp"
+  static let iCloudID = "iCloud.com.rwkvos.app.hamsterapp"
   
   // keyboard Bundle ID
-  static let keyboardBundleID = "dev.fuxiao.app.Hamster.HamsterKeyboard"
+  static let keyboardBundleID = "com.rwkvos.app.Hamster.HamsterKeyboard"
   
   // TODO: 系统添加键盘URL
   static let addKeyboardPath = "app-settings:root=General&path=Keyboard/KEYBOARDS"
