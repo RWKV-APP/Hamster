@@ -23,8 +23,9 @@ struct ShortcutSettingsView: View {
   let cells: [CellViewModel]
 
   @Environment(\.openURL) var openURL
-  @StateObject var keybaordState = KeyboardEnabledState(bundleId: "dev.fuxiao.app.Hamster.*")
+  @StateObject var keybaordState = KeyboardEnabledState(bundleId: "com.rwkvos.app.Hamster.*")
   @State var rimeError: Error?
+  @State var deploymentErrorMessage: String?
   @State var showDeploymentAlert: Bool = false
   @State var isLoading: Bool = false
   @State var loadingText: String = ""
@@ -45,21 +46,18 @@ struct ShortcutSettingsView: View {
   }
 
   var enableHamsterView: some View {
-    VStack {
-      Spacer()
-      HStack {
-        Text("您还未启用仓输入法，点击跳转开启。(开启完全访问权限可以保存自造词词库)")
-          .font(.system(size: 20, weight: .black))
-          .foregroundColor(Color.primary)
-      }
-      .frame(height: 80)
-      .frame(minWidth: 0, maxWidth: .infinity)
-      .background(Color("dots"))
-      .onTapGesture {
-        // 点击跳转设置
-        self.openURL(URL(string: AppConstants.addKeyboardPath)!)
-        print(UIApplication.openSettingsURLString)
-      }
+    HStack {
+      Text("您还未启用仓输入法，点击跳转开启")
+        .font(.system(size: 16, weight: .semibold))
+        .foregroundColor(Color.white)
+    }
+    .frame(height: 50)
+    .frame(minWidth: 0, maxWidth: .infinity)
+    .background(Color.orange)
+    .onTapGesture {
+      // 点击跳转设置
+      self.openURL(URL(string: AppConstants.addKeyboardPath)!)
+      print(UIApplication.openSettingsURLString)
     }
   }
 
@@ -101,27 +99,30 @@ struct ShortcutSettingsView: View {
 
   public var body: some View {
     VStack(alignment: .center, spacing: 0) {
+      // 启用仓输入法提示 - 显示在最顶部
+      if !keybaordState.isKeyboardEnabled {
+        self.enableHamsterView
+      }
+      
       GeometryReader { _ in
         ScrollView {
-          // 启用仓输入法
-          if !keybaordState.isKeyboardEnabled {
-            self.enableHamsterView
-          }
-
           SectionView("RIME") {
             LongButton(
               buttonText: "重新部署"
             ) {
               DispatchQueue.global().async {
-                let handled = !self.rimeViewModel.deployment()
+                let result = self.rimeViewModel.deployment()
                 DispatchQueue.main.async {
-                  self.showDeploymentAlert = handled
+                  if !result.success {
+                    self.deploymentErrorMessage = result.errorMessage
+                    self.showDeploymentAlert = true
+                  }
                 }
               }
             }
             .padding(.horizontal, 30)
           }
-          .alert(isPresented: self.$showDeploymentAlert) { Alert(title: Text("部署失败"), message: Text(self.rimeError?.localizedDescription ?? "")) }
+          .alert(isPresented: self.$showDeploymentAlert) { Alert(title: Text("部署失败"), message: Text(self.deploymentErrorMessage ?? "未知错误")) }
 
           // 设置 Cell 单元格
           settingView

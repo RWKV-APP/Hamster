@@ -22,7 +22,7 @@
 	</dict>
 	<key>NSUbiquitousContainers</key>
 	<dict>
-		<key>dev.fuxiao.app.hamsterapp</key>
+		<key>iCloud.com.rwkvos.app.Hamster</key>
 		<dict>
 			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
 			<true/>

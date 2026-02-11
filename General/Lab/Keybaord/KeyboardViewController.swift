@@ -295,9 +295,12 @@ open class HamsterKeyboardViewController: KeyboardInputViewController {
     // 中文简繁状态切换
     self.syncTraditionalSimplifiedChineseMode()
 
-    // 中英状态同步
+    // 中英状态同步 - 默认启动为中文模式
     DispatchQueue.main.async {
-      self.rimeContext.asciiMode = Rime.shared.isAsciiMode()
+      // 强制设置为中文模式（asciiMode = false）
+      self.rimeContext.asciiMode = false
+      _ = Rime.shared.asciiMode(false)
+      Logger.shared.log.debug("setup rime: default to Chinese mode (asciiMode = false)")
     }
 
     // 内嵌模式
@@ -573,6 +576,13 @@ extension HamsterKeyboardViewController {
     let keyUTF8 = key.utf8
     if keyUTF8.count == 1, let first = keyUTF8.first {
       handled = self.inputRimeKeyCode(keyCode: Int32(first))
+      // 中文模式下 Rime keyCode 未处理时，尝试用 inputKey(string) 兜底
+      if !handled, !self.rimeContext.asciiMode, key.count == 1, key.first!.isLetter {
+        handled = Rime.shared.inputKey(key)
+        if handled {
+          self.updateRimeEngine(handled)
+        }
+      }
     }
 
     // 符号键直接上屏

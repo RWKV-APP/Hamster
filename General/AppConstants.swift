@@ -5,7 +5,7 @@ enum AppConstants {
   // AppGroup ID
   static let appGroupName = "group.com.rwkvos.app.Hamster"
   // iCloud ID
-  static let iCloudID = "iCloud.com.rwkvos.app.hamsterapp"
+  static let iCloudID = "iCloud.com.rwkvos.app.Hamster"
   
   // keyboard Bundle ID
   static let keyboardBundleID = "com.rwkvos.app.Hamster.HamsterKeyboard"
@@ -20,7 +20,7 @@ enum AppConstants {
   static let inputSchemaZipFile = "SharedSupport.zip"
 
   // 注意: 此值需要与info.plist中的参数保持一致
-  static let appURL = "hamster://dev.fuxiao.app.hamster"
+  static let appURL = "hamster://com.rwkvos.app.Hamster"
 
   // 应用日志文件URL
   static let logFileURL = FileManager.default

@@ -85,12 +85,12 @@ struct RIMEView: View {
                 buttonText: "重新部署"
               ) {
                 DispatchQueue.global().async {
-                  let handled = rimeViewModel.deployment()
+                  let result = rimeViewModel.deployment()
                   DispatchQueue.main.async {
-                    if !handled {
+                    if !result.success {
                       showAlert = true
-                      alertTitle = "重新部署"
-                      alertMessage = "重新部署失败"
+                      alertTitle = "重新部署失败"
+                      alertMessage = result.errorMessage ?? "未知错误"
                     }
                   }
                 }

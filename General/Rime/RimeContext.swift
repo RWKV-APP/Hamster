@@ -72,6 +72,9 @@ extension RimeContext {
   func redeployment(_ appSettings: HamsterAppSettings) throws {
     // 如果开启 iCloud，则先将 iCloud 下文件增量复制到 Sandbox
     if appSettings.enableAppleCloud {
+      guard FileManager.iCloudDocumentURL != nil else {
+        throw NSError(domain: "Rime", code: -1, userInfo: [NSLocalizedDescriptionKey: "iCloud 不可用，请检查是否已登录 iCloud。可临时关闭「RIME 同步」中的 iCloud 选项后重试。"])
+      }
       do {
         let regexList = appSettings.copyToCloudFilterRegex.split(separator: ",").map { String($0) }
         try RimeContext.copyAppleCloudSharedSupportDirectoryToSandbox(regexList)

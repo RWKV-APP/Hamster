@@ -24,7 +24,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>CFBundleURLName</key>
-			<string>dev.fuxiao.app.hamster</string>
+			<string>com.rwkvos.app.Hamster</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>hamster</string>
@@ -35,7 +35,7 @@
 	<false/>
 	<key>NSUbiquitousContainers</key>
 	<dict>
-		<key>iCloud.dev.fuxiao.app.hamsterapp</key>
+		<key>iCloud.com.rwkvos.app.Hamster</key>
 		<dict>
 			<key>NSUbiquitousContainerIsDocumentScopePublic</key>
 			<true/>

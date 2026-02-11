@@ -252,7 +252,7 @@ public class HamsterAppSettings: ObservableObject {
       HamsterAppSettingKeys.rimeMaxCandidateSize.rawValue: 100,
       HamsterAppSettingKeys.rimeCandidateTitleFontSize.rawValue: 20,
       HamsterAppSettingKeys.rimeCandidateCommentFontSize.rawValue: 14,
-      HamsterAppSettingKeys.rimeInputSchema.rawValue: "",
+      HamsterAppSettingKeys.rimeInputSchema.rawValue: "luna_pinyin",
       HamsterAppSettingKeys.rimeTotalColorSchemas.rawValue: [] as [ColorSchema],
       HamsterAppSettingKeys.rimeTotalSchemas.rawValue: [] as [Schema],
       HamsterAppSettingKeys.rimeUserSelectSchema.rawValue: [] as [Schema],

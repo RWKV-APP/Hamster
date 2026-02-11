@@ -13,7 +13,8 @@ struct RIMEViewModel {
   let appSettings: HamsterAppSettings
 
   /// 部署
-  func deployment() -> Bool {
+  /// - Returns: (是否成功, 失败时的错误信息)
+  func deployment() -> (success: Bool, errorMessage: String?) {
     ProgressHUD.show("部署中，请稍后……", interaction: false)
 
     do {
@@ -21,7 +22,7 @@ struct RIMEViewModel {
     } catch {
       ProgressHUD.showError("部署失败", delay: 1.5)
       Logger.shared.log.error("rime redeployment error \(error.localizedDescription)")
-      return false
+      return (false, error.localizedDescription)
     }
 
     // 重置rime相关参数
@@ -36,7 +37,7 @@ struct RIMEViewModel {
       }
     }
 
-    return true
+    return (true, nil)
   }
 
   /// Rime同步
