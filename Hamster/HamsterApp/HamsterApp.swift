@@ -100,7 +100,7 @@ struct HamsterApp: App {
             RoundedRectangle(cornerRadius: 5)
               .stroke(Color.gray.opacity(0.5), lineWidth: 1)
           )
-        Text("仓输入法")
+        Text("RWKV输入法")
 
         Spacer()
       }

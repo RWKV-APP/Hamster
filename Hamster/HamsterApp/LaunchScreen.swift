@@ -59,7 +59,7 @@ struct LaunchScreen: View {
         })
         .mask(
           VStack {
-            Text("仓输入法")
+            Text("RWKV输入法")
             Text("powered by 中州韻輸入法引擎".uppercased())
               .padding(.top, 3)
 

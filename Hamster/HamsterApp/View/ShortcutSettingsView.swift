@@ -47,7 +47,7 @@ struct ShortcutSettingsView: View {
 
   var enableHamsterView: some View {
     HStack {
-      Text("您还未启用仓输入法，点击跳转开启")
+      Text("您还未启用RWKV输入法，点击跳转开启")
         .font(.system(size: 16, weight: .semibold))
         .foregroundColor(Color.white)
     }
@@ -73,7 +73,7 @@ struct ShortcutSettingsView: View {
             RoundedRectangle(cornerRadius: 5)
               .stroke(Color.gray.opacity(0.5), lineWidth: 1)
           )
-        Text("仓输入法")
+        Text("RWKV输入法")
 
         Spacer()
       }
@@ -99,7 +99,7 @@ struct ShortcutSettingsView: View {
 
   public var body: some View {
     VStack(alignment: .center, spacing: 0) {
-      // 启用仓输入法提示 - 显示在最顶部
+      // 启用RWKV输入法提示 - 显示在最顶部
       if !keybaordState.isKeyboardEnabled {
         self.enableHamsterView
       }
@@ -259,7 +259,7 @@ struct HamsterNavigationBarView: View {
             RoundedRectangle(cornerRadius: 5)
               .stroke(Color.gray, lineWidth: 1)
           )
-        Text("仓输入法")
+        Text("RWKV输入法")
 
         Spacer()
       }
