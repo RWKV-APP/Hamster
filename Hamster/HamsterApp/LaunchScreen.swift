@@ -38,8 +38,7 @@ struct LaunchScreen: View {
             .resizable()
             .scaledToFit()
             .frame(width: 200, height: 200)
-            .opacity(0.8)
-        } else {
+            .opacity(0.8)        } else {
           Image("Hamster")
             .resizable()
             .scaledToFit()

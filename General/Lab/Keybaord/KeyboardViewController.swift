@@ -289,7 +289,21 @@ open class HamsterKeyboardViewController: KeyboardInputViewController {
       userDataDir: useSandboxUserDataDirectory ? RimeContext.sandboxUserDataDirectory.path : RimeContext.appGroupUserDataDirectoryURL.path
     ))
 
-    // 设置输入方案
+    // 设置输入方案 - 优先使用luna_pinyin
+    if self.appSettings.rimeInputSchema.isEmpty || self.appSettings.rimeInputSchema == "bopomofo" {
+      Logger.shared.log.warning("rimeInputSchema is '\(self.appSettings.rimeInputSchema)'! Setting to luna_pinyin...")
+      let schemas = Rime.shared.getSchemas()
+      if !schemas.isEmpty {
+        // 强制优先使用 luna_pinyin
+        let defaultSchema = schemas.first(where: { $0.schemaId == "luna_pinyin" }) ?? schemas[0]
+        DispatchQueue.main.async {
+          self.appSettings.rimeInputSchema = defaultSchema.schemaId
+          Logger.shared.log.info("Force set rimeInputSchema to: \(defaultSchema.schemaId)")
+        }
+      } else {
+        Logger.shared.log.error("No schemas available! Please deploy RIME first.")
+      }
+    }
     self.changeRimeInputSchema()
 
     // 中文简繁状态切换

@@ -174,6 +174,13 @@ struct HamsterApp: App {
         DispatchQueue.main.async {
           let resetHandled = appSettings.resetRimeParameter()
           Logger.shared.log.debug("rimeEngine resetRimeParameter \(resetHandled)")
+          
+          // 确保输入方案已设置
+          if appSettings.rimeInputSchema.isEmpty && !appSettings.rimeTotalSchemas.isEmpty {
+            appSettings.rimeInputSchema = appSettings.rimeTotalSchemas[0].schemaId
+            Logger.shared.log.debug("Set default rimeInputSchema to \(appSettings.rimeInputSchema)")
+          }
+          
           appSettings.rimeNeedOverrideUserDataDirectory = true
           appSettings.isFirstLaunch = false
         }
