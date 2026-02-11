@@ -245,6 +245,10 @@ open class HamsterKeyboardViewController: KeyboardInputViewController {
   }
 
   private func setupRime() {
+    // Initialize RWKV inference model
+    NSLog("[RWKV][setup] 键盘启动，开始初始化 RWKV...")
+    self.rimeContext.initializeRWKV()
+    
     // 判断是否对AppGroups目录有写入权限，如果没有则将方案复制到 Sandbox 目录下
     var useSandboxUserDataDirectory = false
     do {
@@ -578,8 +582,24 @@ extension HamsterKeyboardViewController {
 
   /// 根据索引选择候选字
   func selectCandidateIndex(index: Int) -> Bool {
+    // Get the selected candidate text before selection
+    let selectedText = index < self.rimeContext.suggestions.count 
+      ? self.rimeContext.suggestions[index].text 
+      : ""
+    
+    NSLog("[RWKV][selectCandidate] 选择候选词 index=\(index), text='\(selectedText)'")
+    
     let handled = Rime.shared.selectCandidate(index: index)
     self.updateRimeEngine(handled)
+    
+    // After selection, get RWKV predictions based on the selected text
+    if handled && !selectedText.isEmpty {
+      NSLog("[RWKV][selectCandidate] Rime 处理成功，开始 RWKV 推理...")
+      self.rimeContext.updateSuggestionsWithRWKV(after: selectedText)
+    } else {
+      NSLog("[RWKV][selectCandidate] Rime handled=\(handled), selectedText='\(selectedText)', 跳过 RWKV 推理")
+    }
+    
     return handled
   }
 

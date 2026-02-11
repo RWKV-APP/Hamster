@@ -7,6 +7,48 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		6562BD8E2F3C78C0000A7F7C /* Accelerate.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6562BD8D2F3C78C0000A7F7C /* Accelerate.framework */; };
+		6562BDE12F3C8297000A7F7C /* librwkv_mobile.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6562BDD52F3C8297000A7F7C /* librwkv_mobile.a */; };
+		6562BDE22F3C8297000A7F7C /* libncnn.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6562BDD42F3C8297000A7F7C /* libncnn.a */; };
+		6562BDE42F3C8297000A7F7C /* librwkv_mobile.a.original in Frameworks */ = {isa = PBXBuildFile; fileRef = 6562BDD62F3C8297000A7F7C /* librwkv_mobile.a.original */; };
+		6562BDE62F3C8297000A7F7C /* mlx_stub.c in Sources */ = {isa = PBXBuildFile; fileRef = 6562BDD72F3C8297000A7F7C /* mlx_stub.c */; };
+		6562BDE82F3C8297000A7F7C /* mlx-swift_Cmlx.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDD82F3C8297000A7F7C /* mlx-swift_Cmlx.bundle */; };
+		6562BDE92F3C8297000A7F7C /* rwkv_vocab_ime.txt in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDDC2F3C8297000A7F7C /* rwkv_vocab_ime.txt */; };
+		6562BDEA2F3C8297000A7F7C /* rwkv-ime_L6D512_260107.gguf in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDDD2F3C8297000A7F7C /* rwkv-ime_L6D512_260107.gguf */; };
+		6562BDEB2F3C8297000A7F7C /* COMPILE_STATUS.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDCE2F3C8297000A7F7C /* COMPILE_STATUS.md */; };
+		6562BDEC2F3C8297000A7F7C /* TODO.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDE02F3C8297000A7F7C /* TODO.md */; };
+		6562BDED2F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDD02F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md */; };
+		6562BDEE2F3C8297000A7F7C /* README_RWKV_INTEGRATION.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDDA2F3C8297000A7F7C /* README_RWKV_INTEGRATION.md */; };
+		6562BDEF2F3C8297000A7F7C /* FIX_LINKER_ERRORS.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDCF2F3C8297000A7F7C /* FIX_LINKER_ERRORS.md */; };
+		6562BDF02F3C8297000A7F7C /* check_rwkv_setup.sh in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDCD2F3C8297000A7F7C /* check_rwkv_setup.sh */; };
+		6562BDF12F3C8297000A7F7C /* QUICK_FIX.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDD92F3C8297000A7F7C /* QUICK_FIX.md */; };
+		6562BDF22F3C8297000A7F7C /* INTEGRATION_STATUS.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDD22F3C8297000A7F7C /* INTEGRATION_STATUS.md */; };
+		6562BDF42F3C8297000A7F7C /* mlx_stub.c in Sources */ = {isa = PBXBuildFile; fileRef = 6562BDD72F3C8297000A7F7C /* mlx_stub.c */; };
+		6562BDF62F3C8297000A7F7C /* librwkv_mobile.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6562BDD52F3C8297000A7F7C /* librwkv_mobile.a */; };
+		6562BDF72F3C8297000A7F7C /* libncnn.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6562BDD42F3C8297000A7F7C /* libncnn.a */; };
+		6562BDF82F3C8297000A7F7C /* libMLXModelFFI.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 6562BDD32F3C8297000A7F7C /* libMLXModelFFI.a */; };
+		6562BDF92F3C8297000A7F7C /* librwkv_mobile.a.original in Frameworks */ = {isa = PBXBuildFile; fileRef = 6562BDD62F3C8297000A7F7C /* librwkv_mobile.a.original */; };
+		6562BDFA2F3C8297000A7F7C /* mlx-swift_Cmlx.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDD82F3C8297000A7F7C /* mlx-swift_Cmlx.bundle */; };
+		6562BDFB2F3C8297000A7F7C /* rwkv_vocab_ime.txt in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDDC2F3C8297000A7F7C /* rwkv_vocab_ime.txt */; };
+		6562BDFC2F3C8297000A7F7C /* rwkv-ime_L6D512_260107.gguf in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDDD2F3C8297000A7F7C /* rwkv-ime_L6D512_260107.gguf */; };
+		6562BDFD2F3C8297000A7F7C /* COMPILE_STATUS.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDCE2F3C8297000A7F7C /* COMPILE_STATUS.md */; };
+		6562BDFE2F3C8297000A7F7C /* TODO.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDE02F3C8297000A7F7C /* TODO.md */; };
+		6562BDFF2F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDD02F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md */; };
+		6562BE002F3C8297000A7F7C /* README_RWKV_INTEGRATION.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDDA2F3C8297000A7F7C /* README_RWKV_INTEGRATION.md */; };
+		6562BE012F3C8297000A7F7C /* FIX_LINKER_ERRORS.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDCF2F3C8297000A7F7C /* FIX_LINKER_ERRORS.md */; };
+		6562BE022F3C8297000A7F7C /* check_rwkv_setup.sh in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDCD2F3C8297000A7F7C /* check_rwkv_setup.sh */; };
+		6562BE032F3C8297000A7F7C /* QUICK_FIX.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDD92F3C8297000A7F7C /* QUICK_FIX.md */; };
+		6562BE042F3C8297000A7F7C /* INTEGRATION_STATUS.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDD22F3C8297000A7F7C /* INTEGRATION_STATUS.md */; };
+		6562BE082F3C841B000A7F7C /* CoreML.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6562BD8F2F3C78CB000A7F7C /* CoreML.framework */; };
+		6562BE132F3C878F000A7F7C /* RWKVInference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6562BE112F3C878F000A7F7C /* RWKVInference.swift */; };
+		6562BE142F3C878F000A7F7C /* RWKVInferenceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6562BE122F3C878F000A7F7C /* RWKVInferenceManager.swift */; };
+		6562BE162F3C87B7000A7F7C /* RimeContext+RWKV.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6562BE152F3C87B7000A7F7C /* RimeContext+RWKV.swift */; };
+		6562BE172F3C88DC000A7F7C /* RWKVInference.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6562BE112F3C878F000A7F7C /* RWKVInference.swift */; };
+		6562BE182F3C88E2000A7F7C /* RWKVInferenceManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6562BE122F3C878F000A7F7C /* RWKVInferenceManager.swift */; };
+		6562BE192F3C88E9000A7F7C /* RimeContext+RWKV.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6562BE152F3C87B7000A7F7C /* RimeContext+RWKV.swift */; };
+		6562BE1A2F3C89BF000A7F7C /* CoreML.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6562BD8F2F3C78CB000A7F7C /* CoreML.framework */; };
+		6562BE1B2F3C8A6A000A7F7C /* Accelerate.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6562BD8D2F3C78C0000A7F7C /* Accelerate.framework */; };
+		6562BE1D2F3C8A75000A7F7C /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6562BE1C2F3C8A75000A7F7C /* Metal.framework */; };
 		C00699FB29CE9A2300087879 /* AppSettings+Permission.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00699FA29CE9A2300087879 /* AppSettings+Permission.swift */; };
 		C00699FE29CE9C7E00087879 /* AppSettings+Bundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = C00699FD29CE9C7E00087879 /* AppSettings+Bundle.swift */; };
 		C016994629FBC24C0047B49E /* File+Zip.swift in Sources */ = {isa = PBXBuildFile; fileRef = C016994529FBC24C0047B49E /* File+Zip.swift */; };
@@ -301,6 +343,30 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		6562BD8D2F3C78C0000A7F7C /* Accelerate.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Accelerate.framework; path = System/Library/Frameworks/Accelerate.framework; sourceTree = SDKROOT; };
+		6562BD8F2F3C78CB000A7F7C /* CoreML.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreML.framework; path = System/Library/Frameworks/CoreML.framework; sourceTree = SDKROOT; };
+		6562BDCD2F3C8297000A7F7C /* check_rwkv_setup.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = check_rwkv_setup.sh; sourceTree = "<group>"; };
+		6562BDCE2F3C8297000A7F7C /* COMPILE_STATUS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = COMPILE_STATUS.md; sourceTree = "<group>"; };
+		6562BDCF2F3C8297000A7F7C /* FIX_LINKER_ERRORS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = FIX_LINKER_ERRORS.md; sourceTree = "<group>"; };
+		6562BDD02F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = FIX_SWIFT_CONCURRENCY_ERROR.md; sourceTree = "<group>"; };
+		6562BDD12F3C8297000A7F7C /* Hamster-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Hamster-Bridging-Header.h"; sourceTree = "<group>"; };
+		6562BDD22F3C8297000A7F7C /* INTEGRATION_STATUS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = INTEGRATION_STATUS.md; sourceTree = "<group>"; };
+		6562BDD32F3C8297000A7F7C /* libMLXModelFFI.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libMLXModelFFI.a; sourceTree = "<group>"; };
+		6562BDD42F3C8297000A7F7C /* libncnn.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = libncnn.a; sourceTree = "<group>"; };
+		6562BDD52F3C8297000A7F7C /* librwkv_mobile.a */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = librwkv_mobile.a; sourceTree = "<group>"; };
+		6562BDD62F3C8297000A7F7C /* librwkv_mobile.a.original */ = {isa = PBXFileReference; lastKnownFileType = archive.ar; path = librwkv_mobile.a.original; sourceTree = "<group>"; };
+		6562BDD72F3C8297000A7F7C /* mlx_stub.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = mlx_stub.c; sourceTree = "<group>"; };
+		6562BDD82F3C8297000A7F7C /* mlx-swift_Cmlx.bundle */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.plug-in"; path = "mlx-swift_Cmlx.bundle"; sourceTree = "<group>"; };
+		6562BDD92F3C8297000A7F7C /* QUICK_FIX.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = QUICK_FIX.md; sourceTree = "<group>"; };
+		6562BDDA2F3C8297000A7F7C /* README_RWKV_INTEGRATION.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README_RWKV_INTEGRATION.md; sourceTree = "<group>"; };
+		6562BDDB2F3C8297000A7F7C /* rwkv_mobile.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = rwkv_mobile.h; sourceTree = "<group>"; };
+		6562BDDC2F3C8297000A7F7C /* rwkv_vocab_ime.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = rwkv_vocab_ime.txt; sourceTree = "<group>"; };
+		6562BDDD2F3C8297000A7F7C /* rwkv-ime_L6D512_260107.gguf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "rwkv-ime_L6D512_260107.gguf"; sourceTree = "<group>"; };
+		6562BDE02F3C8297000A7F7C /* TODO.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = TODO.md; sourceTree = "<group>"; };
+		6562BE112F3C878F000A7F7C /* RWKVInference.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RWKVInference.swift; sourceTree = "<group>"; };
+		6562BE122F3C878F000A7F7C /* RWKVInferenceManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RWKVInferenceManager.swift; sourceTree = "<group>"; };
+		6562BE152F3C87B7000A7F7C /* RimeContext+RWKV.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "RimeContext+RWKV.swift"; sourceTree = "<group>"; };
+		6562BE1C2F3C8A75000A7F7C /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
 		C000CA9D296EA72600EC5323 /* KeyboardInputViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardInputViewController.swift; sourceTree = "<group>"; };
 		C00699FA29CE9A2300087879 /* AppSettings+Permission.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppSettings+Permission.swift"; sourceTree = "<group>"; };
 		C00699FD29CE9C7E00087879 /* AppSettings+Bundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppSettings+Bundle.swift"; sourceTree = "<group>"; };
@@ -479,8 +545,15 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6562BE1D2F3C8A75000A7F7C /* Metal.framework in Frameworks */,
+				6562BE1B2F3C8A6A000A7F7C /* Accelerate.framework in Frameworks */,
+				6562BE1A2F3C89BF000A7F7C /* CoreML.framework in Frameworks */,
 				C0AB7C1829DBC27A00F8D01E /* TreeSitterYAMLRunestone in Frameworks */,
 				C0734DCD2A16EF250046173E /* ProgressHUD in Frameworks */,
+				6562BDF62F3C8297000A7F7C /* librwkv_mobile.a in Frameworks */,
+				6562BDF72F3C8297000A7F7C /* libncnn.a in Frameworks */,
+				6562BDF82F3C8297000A7F7C /* libMLXModelFFI.a in Frameworks */,
+				6562BDF92F3C8297000A7F7C /* librwkv_mobile.a.original in Frameworks */,
 				C0B19F292A0CFAD7006AAA28 /* TreeSitterLuaRunestone in Frameworks */,
 				C02C1EF529BFDB7B007B6AF5 /* iFilemanager in Frameworks */,
 				C0B19F252A0CFAD7006AAA28 /* TreeSitterLua in Frameworks */,
@@ -502,7 +575,12 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6562BE082F3C841B000A7F7C /* CoreML.framework in Frameworks */,
+				6562BD8E2F3C78C0000A7F7C /* Accelerate.framework in Frameworks */,
 				C0C9F03C29CF43F9004B2C33 /* LibrimeKit in Frameworks */,
+				6562BDE12F3C8297000A7F7C /* librwkv_mobile.a in Frameworks */,
+				6562BDE22F3C8297000A7F7C /* libncnn.a in Frameworks */,
+				6562BDE42F3C8297000A7F7C /* librwkv_mobile.a.original in Frameworks */,
 				C0A602F42A185FEE000DC924 /* SwiftyBeaver in Frameworks */,
 				C09F6B122A0942E200F2EF18 /* IsScrolling in Frameworks */,
 				C04FA97C299A6C8200F8CC32 /* KeyboardKit in Frameworks */,
@@ -512,9 +590,39 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		6562BE102F3C86CF000A7F7C /* rwkv */ = {
+			isa = PBXGroup;
+			children = (
+				6562BE112F3C878F000A7F7C /* RWKVInference.swift */,
+				6562BE122F3C878F000A7F7C /* RWKVInferenceManager.swift */,
+				6562BDCD2F3C8297000A7F7C /* check_rwkv_setup.sh */,
+				6562BDCE2F3C8297000A7F7C /* COMPILE_STATUS.md */,
+				6562BDCF2F3C8297000A7F7C /* FIX_LINKER_ERRORS.md */,
+				6562BDD02F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md */,
+				6562BDD12F3C8297000A7F7C /* Hamster-Bridging-Header.h */,
+				6562BDD22F3C8297000A7F7C /* INTEGRATION_STATUS.md */,
+				6562BDD32F3C8297000A7F7C /* libMLXModelFFI.a */,
+				6562BDD42F3C8297000A7F7C /* libncnn.a */,
+				6562BDD52F3C8297000A7F7C /* librwkv_mobile.a */,
+				6562BDD62F3C8297000A7F7C /* librwkv_mobile.a.original */,
+				6562BDD72F3C8297000A7F7C /* mlx_stub.c */,
+				6562BDD82F3C8297000A7F7C /* mlx-swift_Cmlx.bundle */,
+				6562BDD92F3C8297000A7F7C /* QUICK_FIX.md */,
+				6562BDDA2F3C8297000A7F7C /* README_RWKV_INTEGRATION.md */,
+				6562BDDB2F3C8297000A7F7C /* rwkv_mobile.h */,
+				6562BDDC2F3C8297000A7F7C /* rwkv_vocab_ime.txt */,
+				6562BDDD2F3C8297000A7F7C /* rwkv-ime_L6D512_260107.gguf */,
+				6562BDE02F3C8297000A7F7C /* TODO.md */,
+			);
+			path = rwkv;
+			sourceTree = "<group>";
+		};
 		C000CA98296EA48D00EC5323 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				6562BE1C2F3C8A75000A7F7C /* Metal.framework */,
+				6562BD8F2F3C78CB000A7F7C /* CoreML.framework */,
+				6562BD8D2F3C78C0000A7F7C /* Accelerate.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -729,6 +837,7 @@
 		C04FA8AB299A65AB00F8CC32 /* General */ = {
 			isa = PBXGroup;
 			children = (
+				6562BE102F3C86CF000A7F7C /* rwkv */,
 				C0734DD32A16F8BA0046173E /* ViewModel */,
 				C09F6AFB2A089CBD00F2EF18 /* Lab */,
 				C074C43129FB7A3800718DAD /* File */,
@@ -757,6 +866,7 @@
 		C04FA8BC299A65AC00F8CC32 /* Rime */ = {
 			isa = PBXGroup;
 			children = (
+				6562BE152F3C87B7000A7F7C /* RimeContext+RWKV.swift */,
 				C04FA8BD299A65AC00F8CC32 /* RimeContext.swift */,
 				C0B42C9529AE7C860037DE15 /* RimeContext+Color.swift */,
 				C020ABEC29B72F9B00B26142 /* RimeContext+File.swift */,
@@ -1233,6 +1343,17 @@
 				C0A3CDD32A0A73D10068D737 /* Colors.xcassets in Resources */,
 				C09F6AF82A07FB4B00F2EF18 /* Preview Assets.xcassets in Resources */,
 				C09F6AF72A07FB3900F2EF18 /* Assets.xcassets in Resources */,
+				6562BDE82F3C8297000A7F7C /* mlx-swift_Cmlx.bundle in Resources */,
+				6562BDE92F3C8297000A7F7C /* rwkv_vocab_ime.txt in Resources */,
+				6562BDEA2F3C8297000A7F7C /* rwkv-ime_L6D512_260107.gguf in Resources */,
+				6562BDEB2F3C8297000A7F7C /* COMPILE_STATUS.md in Resources */,
+				6562BDEC2F3C8297000A7F7C /* TODO.md in Resources */,
+				6562BDED2F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md in Resources */,
+				6562BDEE2F3C8297000A7F7C /* README_RWKV_INTEGRATION.md in Resources */,
+				6562BDEF2F3C8297000A7F7C /* FIX_LINKER_ERRORS.md in Resources */,
+				6562BDF02F3C8297000A7F7C /* check_rwkv_setup.sh in Resources */,
+				6562BDF12F3C8297000A7F7C /* QUICK_FIX.md in Resources */,
+				6562BDF22F3C8297000A7F7C /* INTEGRATION_STATUS.md in Resources */,
 				C0C7EAE629E59B8C008D4EE1 /* Localizable.strings in Resources */,
 				C0C7EAED29E5A236008D4EE1 /* InfoPlist.strings in Resources */,
 			);
@@ -1247,6 +1368,17 @@
 				C037B60C29CBD2C600B1BBDC /* DefaultAction.plist in Resources */,
 				C02435B52A0490230080CFB4 /* Preview Assets.xcassets in Resources */,
 				C02435B42A0490230080CFB4 /* Assets.xcassets in Resources */,
+				6562BDFA2F3C8297000A7F7C /* mlx-swift_Cmlx.bundle in Resources */,
+				6562BDFB2F3C8297000A7F7C /* rwkv_vocab_ime.txt in Resources */,
+				6562BDFC2F3C8297000A7F7C /* rwkv-ime_L6D512_260107.gguf in Resources */,
+				6562BDFD2F3C8297000A7F7C /* COMPILE_STATUS.md in Resources */,
+				6562BDFE2F3C8297000A7F7C /* TODO.md in Resources */,
+				6562BDFF2F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md in Resources */,
+				6562BE002F3C8297000A7F7C /* README_RWKV_INTEGRATION.md in Resources */,
+				6562BE012F3C8297000A7F7C /* FIX_LINKER_ERRORS.md in Resources */,
+				6562BE022F3C8297000A7F7C /* check_rwkv_setup.sh in Resources */,
+				6562BE032F3C8297000A7F7C /* QUICK_FIX.md in Resources */,
+				6562BE042F3C8297000A7F7C /* INTEGRATION_STATUS.md in Resources */,
 				C0C7EAEC29E5A236008D4EE1 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -1297,6 +1429,7 @@
 				C0A3CDE02A0B54000068D737 /* KeyboardViewController.swift in Sources */,
 				C0A3CDE12A0B54000068D737 /* KeyboardConstants.swift in Sources */,
 				C0A3CDE22A0B54000068D737 /* HamsterKeyboardAppearance.swift in Sources */,
+				6562BE182F3C88E2000A7F7C /* RWKVInferenceManager.swift in Sources */,
 				C0A3CDE32A0B54000068D737 /* HamsterKeyboardBehavior.swift in Sources */,
 				C0A3CDE42A0B54000068D737 /* HamsterActionCalloutContext.swift in Sources */,
 				C0A3CDE52A0B54000068D737 /* HamsterCalloutActionProvider.swift in Sources */,
@@ -1365,8 +1498,10 @@
 				C06916992A302EDF006917CA /* EmojiCategoryKeyboard.swift in Sources */,
 				C09949D82A01604A00E26BA4 /* File+iCloud.swift in Sources */,
 				C024152C2A25EB8A004E282B /* SymbolProvider.swift in Sources */,
+				6562BE192F3C88E9000A7F7C /* RimeContext+RWKV.swift in Sources */,
 				C02435BB2A05ECF00080CFB4 /* AppSettings+Yaml.swift in Sources */,
 				C02435982A0490230080CFB4 /* HamsterApp.swift in Sources */,
+				6562BDF42F3C8297000A7F7C /* mlx_stub.c in Sources */,
 				C09F6B092A08F71000F2EF18 /* HamsterGestureButton.swift in Sources */,
 				C0A3CDD62A0A750F0068D737 /* KeyboardColor.swift in Sources */,
 				C02435992A0490230080CFB4 /* TextEditView.swift in Sources */,
@@ -1390,6 +1525,7 @@
 				C024359E2A0490230080CFB4 /* FinderView.swift in Sources */,
 				C0A3CDFE2A0B577A0068D737 /* View+Callouts.swift in Sources */,
 				C024359D2A0490230080CFB4 /* PlusButton.swift in Sources */,
+				6562BE172F3C88DC000A7F7C /* RWKVInference.swift in Sources */,
 				C02435A42A0490230080CFB4 /* AboutView.swift in Sources */,
 				C0D672BC29F1FA8D002D0439 /* InputSchemaCell.swift in Sources */,
 				C02435A92A0490230080CFB4 /* SwipeGestureActionView.swift in Sources */,
@@ -1428,6 +1564,7 @@
 				C0A602F22A185F84000DC924 /* File+iCloud.swift in Sources */,
 				C08B1A5F2A260C5E00668CA4 /* SymbolKeyboard.swift in Sources */,
 				C0A602F12A185F57000DC924 /* File.swift in Sources */,
+				6562BE162F3C87B7000A7F7C /* RimeContext+RWKV.swift in Sources */,
 				C0A602F02A185F33000DC924 /* RadioButton.swift in Sources */,
 				C0A602EE2A185F14000DC924 /* Checkbox.swift in Sources */,
 				C0A602EF2A185F14000DC924 /* AppConstants.swift in Sources */,
@@ -1437,6 +1574,7 @@
 				C0A602EA2A185E27000DC924 /* RimeContext+Color.swift in Sources */,
 				C0A602E92A185E06000DC924 /* View+Extend.swift in Sources */,
 				C0A602E12A185DD2000DC924 /* Logger.swift in Sources */,
+				6562BDE62F3C8297000A7F7C /* mlx_stub.c in Sources */,
 				C0A602E22A185DD2000DC924 /* AppSettings.swift in Sources */,
 				C0A602E32A185DD2000DC924 /* RimeContext.swift in Sources */,
 				C0A602E42A185DD2000DC924 /* RimeContext+LibrimeKit.swift in Sources */,
@@ -1469,6 +1607,8 @@
 				C0A602C72A185D9B000DC924 /* iPhoneKeyboardLayoutProvider.swift in Sources */,
 				C0A602C82A185D9B000DC924 /* HamsterStandardKeyboardLayoutProvider.swift in Sources */,
 				C0B7E4872A1F086D004A839F /* Appearance+Preview.swift in Sources */,
+				6562BE132F3C878F000A7F7C /* RWKVInference.swift in Sources */,
+				6562BE142F3C878F000A7F7C /* RWKVInferenceManager.swift in Sources */,
 				C0A602C92A185D9B000DC924 /* KeyboardLocale.swift in Sources */,
 				C0A602CA2A185D9B000DC924 /* KKL10n.swift in Sources */,
 				C0A602CB2A185D9B000DC924 /* SwipeGestureHandler.swift in Sources */,
@@ -1547,36 +1687,36 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-			CURRENT_PROJECT_VERSION = 1;
-			DEVELOPMENT_TEAM = M4N6995A28;
-			GENERATE_INFOPLIST_FILE = YES;
-			IPHONEOS_DEPLOYMENT_TARGET = 14.0;
-			MARKETING_VERSION = 1.0;
-			PRODUCT_BUNDLE_IDENTIFIER = com.rwkvos.app.HamsterTests;
-			PRODUCT_NAME = "$(TARGET_NAME)";
-			SWIFT_EMIT_LOC_STRINGS = NO;
-			SWIFT_VERSION = 5.0;
-			TARGETED_DEVICE_FAMILY = "1,2";
-			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hamster.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Hamster";
-		};
-		name = Debug;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = M4N6995A28;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rwkvos.app.HamsterTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hamster.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Hamster";
+			};
+			name = Debug;
 		};
 		C02435C82A05F2E20080CFB4 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-			BUNDLE_LOADER = "$(TEST_HOST)";
-			CODE_SIGN_STYLE = Automatic;
-			CURRENT_PROJECT_VERSION = 1;
-			DEVELOPMENT_TEAM = M4N6995A28;
-			GENERATE_INFOPLIST_FILE = YES;
-			IPHONEOS_DEPLOYMENT_TARGET = 14.0;
-			MARKETING_VERSION = 1.0;
-			PRODUCT_BUNDLE_IDENTIFIER = com.rwkvos.app.HamsterTests;
-			PRODUCT_NAME = "$(TARGET_NAME)";
-			SWIFT_EMIT_LOC_STRINGS = NO;
-			SWIFT_VERSION = 5.0;
-			TARGETED_DEVICE_FAMILY = "1,2";
-			TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hamster.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Hamster";
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = M4N6995A28;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.rwkvos.app.HamsterTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Hamster.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Hamster";
 			};
 			name = Release;
 		};
@@ -1734,6 +1874,10 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/General/rwkv",
+				);
 				MARKETING_VERSION = 1.7.0;
 				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.rwkvos.app.Hamster;
@@ -1743,6 +1887,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "$(PROJECT_DIR)/General/rwkv/Hamster-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -1776,6 +1921,10 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/General/rwkv",
+				);
 				MARKETING_VERSION = 1.7.0;
 				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.rwkvos.app.Hamster;
@@ -1784,6 +1933,7 @@
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "$(PROJECT_DIR)/General/rwkv/Hamster-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -1802,18 +1952,27 @@
 				INFOPLIST_KEY_CFBundleDisplayName = HamsterKeyboard;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/General/rwkv",
+				);
 				MARKETING_VERSION = 1.7.0;
-				OTHER_LDFLAGS = "";
+				OTHER_LDFLAGS = (
+					"-Xlinker",
+					"-no_warn_duplicate_libraries",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.rwkvos.app.Hamster.HamsterKeyboard;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "$(PROJECT_DIR)/General/rwkv/Hamster-Bridging-Header.h";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -1833,18 +1992,27 @@
 				INFOPLIST_KEY_CFBundleDisplayName = HamsterKeyboard;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
-				IPHONEOS_DEPLOYMENT_TARGET = 14.0;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.6;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
+				LIBRARY_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/General/rwkv",
+				);
 				MARKETING_VERSION = 1.7.0;
-				OTHER_LDFLAGS = "";
+				OTHER_LDFLAGS = (
+					"-Xlinker",
+					"-no_warn_duplicate_libraries",
+					"-lc++",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.rwkvos.app.Hamster.HamsterKeyboard;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "$(PROJECT_DIR)/General/rwkv/Hamster-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

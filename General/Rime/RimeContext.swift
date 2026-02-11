@@ -41,6 +41,9 @@ extension RimeContext {
     userInputKey = ""
     suggestions = []
     Rime.shared.cleanComposition()
+    
+    // Also reset RWKV state when resetting input
+    resetRWKVState()
   }
 
   func candidateListLimit() -> [HamsterSuggestion] {
