@@ -20,7 +20,6 @@
 		6562BDED2F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDD02F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md */; };
 		6562BDEE2F3C8297000A7F7C /* README_RWKV_INTEGRATION.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDDA2F3C8297000A7F7C /* README_RWKV_INTEGRATION.md */; };
 		6562BDEF2F3C8297000A7F7C /* FIX_LINKER_ERRORS.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDCF2F3C8297000A7F7C /* FIX_LINKER_ERRORS.md */; };
-		6562BDF02F3C8297000A7F7C /* check_rwkv_setup.sh in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDCD2F3C8297000A7F7C /* check_rwkv_setup.sh */; };
 		6562BDF12F3C8297000A7F7C /* QUICK_FIX.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDD92F3C8297000A7F7C /* QUICK_FIX.md */; };
 		6562BDF22F3C8297000A7F7C /* INTEGRATION_STATUS.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDD22F3C8297000A7F7C /* INTEGRATION_STATUS.md */; };
 		6562BDF42F3C8297000A7F7C /* mlx_stub.c in Sources */ = {isa = PBXBuildFile; fileRef = 6562BDD72F3C8297000A7F7C /* mlx_stub.c */; };
@@ -36,7 +35,6 @@
 		6562BDFF2F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDD02F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md */; };
 		6562BE002F3C8297000A7F7C /* README_RWKV_INTEGRATION.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDDA2F3C8297000A7F7C /* README_RWKV_INTEGRATION.md */; };
 		6562BE012F3C8297000A7F7C /* FIX_LINKER_ERRORS.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDCF2F3C8297000A7F7C /* FIX_LINKER_ERRORS.md */; };
-		6562BE022F3C8297000A7F7C /* check_rwkv_setup.sh in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDCD2F3C8297000A7F7C /* check_rwkv_setup.sh */; };
 		6562BE032F3C8297000A7F7C /* QUICK_FIX.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDD92F3C8297000A7F7C /* QUICK_FIX.md */; };
 		6562BE042F3C8297000A7F7C /* INTEGRATION_STATUS.md in Resources */ = {isa = PBXBuildFile; fileRef = 6562BDD22F3C8297000A7F7C /* INTEGRATION_STATUS.md */; };
 		6562BE082F3C841B000A7F7C /* CoreML.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6562BD8F2F3C78CB000A7F7C /* CoreML.framework */; };
@@ -345,7 +343,6 @@
 /* Begin PBXFileReference section */
 		6562BD8D2F3C78C0000A7F7C /* Accelerate.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Accelerate.framework; path = System/Library/Frameworks/Accelerate.framework; sourceTree = SDKROOT; };
 		6562BD8F2F3C78CB000A7F7C /* CoreML.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CoreML.framework; path = System/Library/Frameworks/CoreML.framework; sourceTree = SDKROOT; };
-		6562BDCD2F3C8297000A7F7C /* check_rwkv_setup.sh */ = {isa = PBXFileReference; lastKnownFileType = text.script.sh; path = check_rwkv_setup.sh; sourceTree = "<group>"; };
 		6562BDCE2F3C8297000A7F7C /* COMPILE_STATUS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = COMPILE_STATUS.md; sourceTree = "<group>"; };
 		6562BDCF2F3C8297000A7F7C /* FIX_LINKER_ERRORS.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = FIX_LINKER_ERRORS.md; sourceTree = "<group>"; };
 		6562BDD02F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = FIX_SWIFT_CONCURRENCY_ERROR.md; sourceTree = "<group>"; };
@@ -595,7 +592,6 @@
 			children = (
 				6562BE112F3C878F000A7F7C /* RWKVInference.swift */,
 				6562BE122F3C878F000A7F7C /* RWKVInferenceManager.swift */,
-				6562BDCD2F3C8297000A7F7C /* check_rwkv_setup.sh */,
 				6562BDCE2F3C8297000A7F7C /* COMPILE_STATUS.md */,
 				6562BDCF2F3C8297000A7F7C /* FIX_LINKER_ERRORS.md */,
 				6562BDD02F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md */,
@@ -1351,7 +1347,6 @@
 				6562BDED2F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md in Resources */,
 				6562BDEE2F3C8297000A7F7C /* README_RWKV_INTEGRATION.md in Resources */,
 				6562BDEF2F3C8297000A7F7C /* FIX_LINKER_ERRORS.md in Resources */,
-				6562BDF02F3C8297000A7F7C /* check_rwkv_setup.sh in Resources */,
 				6562BDF12F3C8297000A7F7C /* QUICK_FIX.md in Resources */,
 				6562BDF22F3C8297000A7F7C /* INTEGRATION_STATUS.md in Resources */,
 				C0C7EAE629E59B8C008D4EE1 /* Localizable.strings in Resources */,
@@ -1376,7 +1371,6 @@
 				6562BDFF2F3C8297000A7F7C /* FIX_SWIFT_CONCURRENCY_ERROR.md in Resources */,
 				6562BE002F3C8297000A7F7C /* README_RWKV_INTEGRATION.md in Resources */,
 				6562BE012F3C8297000A7F7C /* FIX_LINKER_ERRORS.md in Resources */,
-				6562BE022F3C8297000A7F7C /* check_rwkv_setup.sh in Resources */,
 				6562BE032F3C8297000A7F7C /* QUICK_FIX.md in Resources */,
 				6562BE042F3C8297000A7F7C /* INTEGRATION_STATUS.md in Resources */,
 				C0C7EAEC29E5A236008D4EE1 /* InfoPlist.strings in Resources */,
