@@ -110,7 +110,7 @@ public class RWKVInferenceManager: ObservableObject {
     ///   - text: Current input text
     ///   - topK: Number of predictions to return
     /// - Returns: Array of predicted candidates
-    public func getPredictions(for text: String, topK: Int32 = 5) -> [String] {
+    public func getPredictions(for text: String, topK: Int32 = 15) -> [String] {
         guard isModelLoaded, let engine = rwkv else {
             NSLog("[RWKV] Engine not ready")
             return []

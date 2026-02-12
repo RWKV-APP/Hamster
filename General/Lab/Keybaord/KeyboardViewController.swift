@@ -582,13 +582,31 @@ extension HamsterKeyboardViewController {
 
   /// 根据索引选择候选字
   func selectCandidateIndex(index: Int) -> Bool {
-    // Get the selected candidate text before selection
-    let selectedText = index < self.rimeContext.suggestions.count 
-      ? self.rimeContext.suggestions[index].text 
-      : ""
+    // Get the selected candidate
+    guard index < self.rimeContext.suggestions.count else {
+      NSLog("[RWKV][selectCandidate] 索引越界 index=\(index), suggestions.count=\(self.rimeContext.suggestions.count)")
+      return false
+    }
     
-    NSLog("[RWKV][selectCandidate] 选择候选词 index=\(index), text='\(selectedText)'")
+    let selectedSuggestion = self.rimeContext.suggestions[index]
+    let selectedText = selectedSuggestion.text
     
+    NSLog("[RWKV][selectCandidate] 选择候选词 index=\(index), text='\(selectedText)', comment='\(selectedSuggestion.comment ?? "nil")'")
+    
+    // Check if this is a RWKV prediction (marked with comment "AI")
+    if selectedSuggestion.comment == "AI" {
+      NSLog("[RWKV][selectCandidate] 检测到 RWKV 联想词，直接上屏")
+      // Directly insert the RWKV prediction text
+      self.inputTextPatch(selectedText)
+      // Reset the input state
+      self.rimeContext.reset()
+      // Continue RWKV inference based on the selected text
+      NSLog("[RWKV][selectCandidate] RWKV 联想词上屏完成，继续基于选中词进行推理...")
+      self.rimeContext.updateSuggestionsWithRWKV(after: selectedText)
+      return true
+    }
+    
+    // This is a regular Rime candidate, use Rime to select it
     let handled = Rime.shared.selectCandidate(index: index)
     self.updateRimeEngine(handled)
     
