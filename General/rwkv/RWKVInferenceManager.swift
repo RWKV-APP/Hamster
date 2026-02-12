@@ -110,7 +110,7 @@ public class RWKVInferenceManager: ObservableObject {
     ///   - text: Current input text
     ///   - topK: Number of predictions to return
     /// - Returns: Array of predicted candidates
-    public func getPredictions(for text: String, topK: Int32 = 15) -> [String] {
+    public func getPredictions(for text: String, topK: Int32 = 50) -> [String] {
         guard isModelLoaded, let engine = rwkv else {
             NSLog("[RWKV] Engine not ready")
             return []
@@ -167,7 +167,7 @@ public class RWKVInferenceManager: ObservableObject {
             
             // Test predictions
             let testInput = "你好"
-            let predictions = manager.getPredictions(for: testInput, topK: 5)
+            let predictions = manager.getPredictions(for: testInput, topK: 50)
             NSLog("[RWKV] Test input: '\(testInput)'")
             NSLog("[RWKV] Test predictions: \(predictions)")
             

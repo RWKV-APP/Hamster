@@ -40,7 +40,7 @@ extension RimeContext {
         
         // Get RWKV predictions based on the selected text
         let startTime = CFAbsoluteTimeGetCurrent()
-        let rwkvPredictions = RWKVInferenceManager.shared.getPredictions(for: selectedText, topK: 5)
+        let rwkvPredictions = RWKVInferenceManager.shared.getPredictions(for: selectedText, topK: 50)
         let elapsed = (CFAbsoluteTimeGetCurrent() - startTime) * 1000
         
         NSLog("[RWKV][update] 推理完成, 耗时=%.1fms, 原始结果数量=\(rwkvPredictions.count)", elapsed)
