@@ -91,7 +91,7 @@ struct HamsterApp: App {
   var toolbarView: some View {
     VStack {
       HStack {
-        Image("Hamster")
+        Image("rwkvimelogo")
           .resizable()
           .scaledToFill()
           .frame(width: 25, height: 25)

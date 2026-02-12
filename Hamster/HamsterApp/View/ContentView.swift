@@ -26,7 +26,7 @@ struct ContentView: View {
   var toolbarView: some View {
     VStack(alignment: .center, spacing: 0) {
       HStack(alignment: .center, spacing: 0) {
-        Image("Hamster")
+        Image("rwkvimelogo")
           .resizable()
           .scaledToFill()
           .frame(width: 30, height: 30)

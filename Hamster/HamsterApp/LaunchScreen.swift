@@ -34,12 +34,12 @@ struct LaunchScreen: View {
         Spacer()
 
         if colorScheme == .dark {
-          Image("HamsterWhite")
+          Image("rwkvimelogo")
             .resizable()
             .scaledToFit()
             .frame(width: 200, height: 200)
             .opacity(0.8)        } else {
-          Image("Hamster")
+          Image("rwkvimelogo")
             .resizable()
             .scaledToFit()
             .frame(width: 200, height: 200)
