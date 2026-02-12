@@ -591,10 +591,10 @@ extension HamsterKeyboardViewController {
     let selectedSuggestion = self.rimeContext.suggestions[index]
     let selectedText = selectedSuggestion.text
     
-    NSLog("[RWKV][selectCandidate] 选择候选词 index=\(index), text='\(selectedText)', comment='\(selectedSuggestion.comment ?? "nil")'")
+    NSLog("[RWKV][selectCandidate] 选择候选词 index=\(index), text='\(selectedText)', isRWKV=\(selectedSuggestion.isRWKVPrediction)")
     
-    // Check if this is a RWKV prediction (marked with comment "AI")
-    if selectedSuggestion.comment == "AI" {
+    // Check if this is a RWKV prediction
+    if selectedSuggestion.isRWKVPrediction {
       NSLog("[RWKV][selectCandidate] 检测到 RWKV 联想词，直接上屏")
       // Directly insert the RWKV prediction text
       self.inputTextPatch(selectedText)

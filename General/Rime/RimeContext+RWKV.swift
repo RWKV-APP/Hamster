@@ -10,6 +10,29 @@ import Combine
 
 extension RimeContext {
     
+    // 过滤无效的 RWKV 候选词
+    private func filterRWKVCandidates(_ candidates: [String]) -> [String] {
+        return candidates.filter { candidate in
+            // 过滤掉包含 � (Unicode替换字符) 的候选词
+            if candidate.contains("�") {
+                NSLog("[RWKV][filter] 过滤掉包含Unicode替换字符的候选词: '\(candidate)'")
+                return false
+            }
+            // 过滤掉特殊标记
+            if candidate.contains("<EOD>") || candidate.contains("<EOS>") || 
+               candidate.contains("<PAD>") || candidate.contains("<UNK>") {
+                NSLog("[RWKV][filter] 过滤掉包含特殊标记的候选词: '\(candidate)'")
+                return false
+            }
+            // 过滤掉空字符串
+            if candidate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                NSLog("[RWKV][filter] 过滤掉空候选词")
+                return false
+            }
+            return true
+        }
+    }
+    
     /// Add RWKV predictions to current suggestions
     /// - Parameter selectedText: The text that was just selected
     func updateSuggestionsWithRWKV(after selectedText: String) {
@@ -20,24 +43,38 @@ extension RimeContext {
         let rwkvPredictions = RWKVInferenceManager.shared.getPredictions(for: selectedText, topK: 5)
         let elapsed = (CFAbsoluteTimeGetCurrent() - startTime) * 1000
         
-        NSLog("[RWKV][update] 推理完成, 耗时=%.1fms, 结果数量=\(rwkvPredictions.count)", elapsed)
+        NSLog("[RWKV][update] 推理完成, 耗时=%.1fms, 原始结果数量=\(rwkvPredictions.count)", elapsed)
         
         guard !rwkvPredictions.isEmpty else {
             NSLog("[RWKV][update] 无预测结果返回")
             return
         }
         
-        // Print each prediction
+        // Print each raw prediction
         for (i, prediction) in rwkvPredictions.enumerated() {
-            NSLog("[RWKV][update] 预测[\(i)]: '\(prediction)'")
+            NSLog("[RWKV][update] 原始预测[\(i)]: '\(prediction)'")
+        }
+        
+        // Filter invalid candidates
+        let filteredPredictions = filterRWKVCandidates(rwkvPredictions)
+        NSLog("[RWKV][update] 过滤后结果数量=\(filteredPredictions.count)")
+        
+        guard !filteredPredictions.isEmpty else {
+            NSLog("[RWKV][update] 过滤后无有效预测结果")
+            return
+        }
+        
+        // Print filtered predictions
+        for (i, prediction) in filteredPredictions.enumerated() {
+            NSLog("[RWKV][update] 有效预测[\(i)]: '\(prediction)'")
         }
         
         // Convert RWKV predictions to HamsterSuggestion format
         var rwkvSuggestions: [HamsterSuggestion] = []
-        for (index, prediction) in rwkvPredictions.enumerated() {
+        for (index, prediction) in filteredPredictions.enumerated() {
             var suggestion = HamsterSuggestion(text: prediction)
             suggestion.index = suggestions.count + index  // Append after existing suggestions
-            suggestion.comment = "AI"  // Mark as RWKV prediction
+            suggestion.isRWKVPrediction = true  // Mark as RWKV prediction
             suggestion.isAutocomplete = false
             rwkvSuggestions.append(suggestion)
         }

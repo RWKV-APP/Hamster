@@ -92,6 +92,18 @@ extension HamsterSuggestion {
       additionalInfo["comment"] = newValue
     }
   }
+  
+  var isRWKVPrediction: Bool {
+    get {
+      if let isRWKV = additionalInfo["isRWKVPrediction"] {
+        return isRWKV as! Bool
+      }
+      return false
+    }
+    set {
+      additionalInfo["isRWKVPrediction"] = newValue
+    }
+  }
 }
 
 /// 候选文字
