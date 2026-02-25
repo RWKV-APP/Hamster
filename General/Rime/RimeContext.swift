@@ -45,6 +45,14 @@ extension RimeContext {
     // Also reset RWKV state when resetting input
     resetRWKVState()
   }
+  
+  /// Reset only Rime state, keep RWKV history intact
+  /// Used when selecting RWKV predictions to maintain context accumulation
+  func resetRimeOnly() {
+    userInputKey = ""
+    suggestions = []
+    Rime.shared.cleanComposition()
+  }
 
   func candidateListLimit() -> [HamsterSuggestion] {
     let candidates = Rime.shared.getCandidate(index: 0, count: maxCandidateCount)

@@ -124,9 +124,14 @@ public class RWKVInferenceManager: ObservableObject {
             return []
         }
         
-        NSLog("[RWKV] Full prompt: \(fullPrompt)")
+        let history = getHistory()
+        print("[RWKV] ── 推理请求 ──")
+        print("[RWKV] 历史词: \(history)")
+        print("[RWKV] 当前输入: '\(text)'")
+        print("[RWKV] 完整Prompt: '\(fullPrompt)'")
+        print("[RWKV] TopK: \(topK)")
+        print("[RWKV] ──────────────")
         
-        // Engine already handles malformed UTF-8 fix internally
         let candidates = engine.getTopKPredictions(prompt: fullPrompt, topK: topK)
         
         // Filter special tokens

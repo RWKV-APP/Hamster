@@ -598,8 +598,8 @@ extension HamsterKeyboardViewController {
       NSLog("[RWKV][selectCandidate] 检测到 RWKV 联想词，直接上屏")
       // Directly insert the RWKV prediction text
       self.inputTextPatch(selectedText)
-      // Reset the input state
-      self.rimeContext.reset()
+      // Only reset Rime state, keep RWKV history for context accumulation
+      self.rimeContext.resetRimeOnly()
       // Record the selected word to history for context accumulation
       RWKVInferenceManager.shared.recordSelectedWord(selectedText)
       NSLog("[RWKV][selectCandidate] 已记录选择词到历史: \(RWKVInferenceManager.shared.getHistory())")
