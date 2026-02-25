@@ -197,6 +197,7 @@ public class RWKVInference {
     }
     
     /// Get top-k token predictions for a single token
+    /// Automatically fixes malformed UTF-8 by inferring next token and combining raw bytes
     /// - Parameters:
     ///   - prompt: Input text
     ///   - topK: Number of top candidates to return
@@ -219,21 +220,68 @@ public class RWKVInference {
             return []
         }
         
-        var candidates: [String] = []
+        // Step 1: Read RAW bytes for each token (before String conversion)
+        var rawTokens: [(bytes: Data, decoded: String?)] = []
         var index = 0
-        
-        // The returned array is NULL-terminated
-        while true {
-            let tokenPtr = resultsPtr[index]
-            guard tokenPtr != nil else { break }
-            
-            let token = String(cString: tokenPtr!)
-            candidates.append(token)
+        while let tokenPtr = resultsPtr[index] {
+            let len = strlen(tokenPtr)
+            let bytes = Data(bytes: tokenPtr, count: len)
+            let decoded = String(data: bytes, encoding: .utf8)
+            rawTokens.append((bytes: bytes, decoded: decoded))
             index += 1
         }
         
-        NSLog("[RWKV] Got \(candidates.count) candidates: \(candidates)")
+        NSLog("[RWKV] Got \(rawTokens.count) raw tokens")
         
+        // Step 2: Process each token
+        var candidates: [String] = []
+        let promptData = Data(prompt.utf8)
+        
+        for (i, token) in rawTokens.enumerated() {
+            if let str = token.decoded {
+                // Case 1: Valid UTF-8, use directly
+                candidates.append(str)
+            } else {
+                // Case 2: Invalid UTF-8, infer next token and combine raw bytes
+                let hexStr = token.bytes.map { String(format: "%02X", $0) }.joined(separator: " ")
+                NSLog("[RWKV][fix] Token [\(i+1)] invalid UTF-8 (bytes: \(hexStr)), inferring next token...")
+                
+                // Build: prompt_bytes + malformed_bytes + null_terminator
+                var extendedPrompt = promptData
+                extendedPrompt.append(token.bytes)
+                extendedPrompt.append(0)
+                
+                let fixed: String? = extendedPrompt.withUnsafeBytes { buf -> String? in
+                    guard let ptr = buf.baseAddress?.assumingMemoryBound(to: CChar.self) else { return nil }
+                    
+                    guard let nextResultsPtr = rwkvmobile_runtime_gen_completion_singletoken_topk(
+                        rt, modelId, ptr, 1
+                    ) else { return nil }
+                    
+                    guard let nextTokenPtr = nextResultsPtr[0] else { return nil }
+                    let nextLen = strlen(nextTokenPtr)
+                    let nextBytes = Data(bytes: nextTokenPtr, count: nextLen)
+                    
+                    // Combine raw bytes
+                    var combined = token.bytes
+                    combined.append(nextBytes)
+                    
+                    let nextHex = nextBytes.map { String(format: "%02X", $0) }.joined(separator: " ")
+                    NSLog("[RWKV][fix] Combining: \(hexStr) + \(nextHex)")
+                    
+                    return String(data: combined, encoding: .utf8)
+                }
+                
+                if let fixedStr = fixed {
+                    NSLog("[RWKV][fix] ✓ Fixed: '\(fixedStr)'")
+                    candidates.append(fixedStr)
+                } else {
+                    NSLog("[RWKV][fix] ✗ Cannot fix token [\(i+1)], discarding")
+                }
+            }
+        }
+        
+        NSLog("[RWKV] Final: \(candidates.count) valid candidates")
         return candidates
     }
     

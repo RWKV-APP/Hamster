@@ -600,9 +600,12 @@ extension HamsterKeyboardViewController {
       self.inputTextPatch(selectedText)
       // Reset the input state
       self.rimeContext.reset()
-      // Continue RWKV inference based on the selected text
-      NSLog("[RWKV][selectCandidate] RWKV 联想词上屏完成，继续基于选中词进行推理...")
-      self.rimeContext.updateSuggestionsWithRWKV(after: selectedText)
+      // Record the selected word to history for context accumulation
+      RWKVInferenceManager.shared.recordSelectedWord(selectedText)
+      NSLog("[RWKV][selectCandidate] 已记录选择词到历史: \(RWKVInferenceManager.shared.getHistory())")
+      // Continue RWKV inference based on accumulated history
+      NSLog("[RWKV][selectCandidate] RWKV 联想词上屏完成，继续推理...")
+      self.rimeContext.updateSuggestionsWithRWKV()
       return true
     }
     
@@ -610,10 +613,13 @@ extension HamsterKeyboardViewController {
     let handled = Rime.shared.selectCandidate(index: index)
     self.updateRimeEngine(handled)
     
-    // After selection, get RWKV predictions based on the selected text
+    // After selection, get RWKV predictions based on accumulated history
     if handled && !selectedText.isEmpty {
+      // Record the selected word to history for context accumulation
+      RWKVInferenceManager.shared.recordSelectedWord(selectedText)
+      NSLog("[RWKV][selectCandidate] 已记录选择词到历史: \(RWKVInferenceManager.shared.getHistory())")
       NSLog("[RWKV][selectCandidate] Rime 处理成功，开始 RWKV 推理...")
-      self.rimeContext.updateSuggestionsWithRWKV(after: selectedText)
+      self.rimeContext.updateSuggestionsWithRWKV()
     } else {
       NSLog("[RWKV][selectCandidate] Rime handled=\(handled), selectedText='\(selectedText)', 跳过 RWKV 推理")
     }
