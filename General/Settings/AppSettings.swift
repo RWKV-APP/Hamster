@@ -988,7 +988,12 @@ extension HamsterAppSettings {
 
     // 用户选择的方案列表
     if rimeUserSelectSchema.isEmpty {
-      rimeUserSelectSchema = rimeTotalSchemas
+      // 默认只选中朙月拼音，没有则选全部
+      if let lunaPinyin = rimeTotalSchemas.first(where: { $0.schemaId == "luna_pinyin" }) {
+        rimeUserSelectSchema = [lunaPinyin]
+      } else {
+        rimeUserSelectSchema = rimeTotalSchemas
+      }
     } else {
       // 取交集
       let intersection = Set(rimeUserSelectSchema).intersection(rimeTotalSchemas)
