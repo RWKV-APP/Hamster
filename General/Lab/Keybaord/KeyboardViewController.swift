@@ -437,19 +437,22 @@ extension HamsterKeyboardViewController {
   func syncTraditionalSimplifiedChineseMode() {
     let simplifiedModeKey = self.appSettings.rimeSimplifiedAndTraditionalSwitcherKey
 
-    // 获取运行时状态
-    let simplifiedModeValue = Rime.shared.simplifiedChineseMode(key: simplifiedModeKey)
-
     // 获取文件中保存状态
     let value = Rime.shared.API().getCustomize("patch/\(simplifiedModeKey)") ?? ""
     if !value.isEmpty {
-      let handled = Rime.shared.setSimplifiedChineseMode(key: simplifiedModeKey, value: (value as NSString).boolValue)
+      let boolValue = (value as NSString).boolValue
+      let handled = Rime.shared.setSimplifiedChineseMode(key: simplifiedModeKey, value: boolValue)
       Logger.shared.log.debug("syncTraditionalSimplifiedChineseMode set runtime state. key: \(simplifiedModeKey), value: \(value), handled: \(handled)")
     } else {
-      // 首次加载保存简繁状态
-      let handled = Rime.shared.API().customize(simplifiedModeKey, stringValue: String(simplifiedModeValue))
-      Logger.shared.log.debug("syncTraditionalSimplifiedChineseMode first save. key: \(simplifiedModeKey), value: \(simplifiedModeValue), handled: \(handled)")
+      // 首次加载：默认开启简体中文
+      let handled = Rime.shared.setSimplifiedChineseMode(key: simplifiedModeKey, value: true)
+      let saveHandled = Rime.shared.API().customize(simplifiedModeKey, stringValue: "1")
+      Logger.shared.log.debug("syncTraditionalSimplifiedChineseMode first save. key: \(simplifiedModeKey), defaultToSimplified=true, setHandled: \(handled), saveHandled: \(saveHandled)")
     }
+    
+    // 确认最终状态
+    let finalValue = Rime.shared.simplifiedChineseMode(key: simplifiedModeKey)
+    Logger.shared.log.debug("syncTraditionalSimplifiedChineseMode final state: key=\(simplifiedModeKey), simplification=\(finalValue)")
   }
 
   // rime 中文简繁状态切换
