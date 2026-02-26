@@ -151,6 +151,41 @@ public class RWKVInferenceManager: ObservableObject {
         return filtered
     }
     
+    /// Get RWKV predictions using a direct prompt (bypasses history-building)
+    public func getPredictionsWithPrompt(_ prompt: String, topK: Int32 = 50) -> [String] {
+        guard isModelLoaded, let engine = rwkv else {
+            NSLog("[RWKV] Engine not ready")
+            return []
+        }
+        
+        guard !prompt.isEmpty else {
+            NSLog("[RWKV] Empty prompt, skipping prediction")
+            return []
+        }
+        
+        print("[RWKV] ── 推理请求(直接prompt) ──")
+        print("[RWKV] Prompt: '\(prompt)'")
+        print("[RWKV] TopK: \(topK)")
+        print("[RWKV] ──────────────")
+        
+        let candidates = engine.getTopKPredictions(prompt: prompt, topK: topK)
+        
+        let filtered = candidates.filter { candidate in
+            if candidate.contains("<EOD>") || candidate.contains("<EOS>") ||
+               candidate.contains("<PAD>") || candidate.contains("<UNK>") ||
+               candidate.contains("<|im_start|>") || candidate.contains("<|im_end|>") {
+                return false
+            }
+            if candidate.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                return false
+            }
+            return true
+        }
+        
+        NSLog("[RWKV] Predictions: \(filtered.count) valid")
+        return filtered
+    }
+    
     /// Generate longer text completion
     /// - Parameters:
     ///   - text: Current input text

@@ -599,33 +599,18 @@ extension HamsterKeyboardViewController {
     // Check if this is a RWKV prediction
     if selectedSuggestion.isRWKVPrediction {
       NSLog("[RWKV][selectCandidate] 检测到 RWKV 联想词，直接上屏")
-      // Directly insert the RWKV prediction text
       self.inputTextPatch(selectedText)
-      // Only reset Rime state, keep RWKV history for context accumulation
       self.rimeContext.resetRimeOnly()
-      // Record the selected word to history for context accumulation
-      RWKVInferenceManager.shared.recordSelectedWord(selectedText)
-      NSLog("[RWKV][selectCandidate] 已记录选择词到历史: \(RWKVInferenceManager.shared.getHistory())")
-      // Continue RWKV inference based on accumulated history
-      NSLog("[RWKV][selectCandidate] RWKV 联想词上屏完成，继续推理...")
-      self.rimeContext.updateSuggestionsWithRWKV()
+      // Use actual text field content as the prompt for next inference
+      let context = self.textDocumentProxy.documentContextBeforeInput ?? ""
+      NSLog("[RWKV][selectCandidate] RWKV 联想词上屏完成，当前上下文='\(context)'")
+      self.rimeContext.updateSuggestionsWithRWKV(context: context)
       return true
     }
     
     // This is a regular Rime candidate, use Rime to select it
     let handled = Rime.shared.selectCandidate(index: index)
     self.updateRimeEngine(handled)
-    
-    // After selection, get RWKV predictions based on accumulated history
-    if handled && !selectedText.isEmpty {
-      // Record the selected word to history for context accumulation
-      RWKVInferenceManager.shared.recordSelectedWord(selectedText)
-      NSLog("[RWKV][selectCandidate] 已记录选择词到历史: \(RWKVInferenceManager.shared.getHistory())")
-      NSLog("[RWKV][selectCandidate] Rime 处理成功，开始 RWKV 推理...")
-      self.rimeContext.updateSuggestionsWithRWKV()
-    } else {
-      NSLog("[RWKV][selectCandidate] Rime handled=\(handled), selectedText='\(selectedText)', 跳过 RWKV 推理")
-    }
     
     return handled
   }
@@ -695,14 +680,17 @@ extension HamsterKeyboardViewController {
     let commitText = Rime.shared.getCommitText()
     if !commitText.isEmpty {
       self.inputTextPatch(commitText)
+      RWKVInferenceManager.shared.recordSelectedWord(commitText)
     }
 
     // 查看输入法状态
     let status = Rime.shared.status()
 
-    // 如不存在候选字,则重置输入法
+    // 如不存在候选字,则重置输入法（保留RWKV历史）
     if !status.isComposing {
-      self.rimeContext.reset()
+      self.rimeContext.resetRimeOnly()
+      let context = self.textDocumentProxy.documentContextBeforeInput ?? ""
+      self.rimeContext.updateSuggestionsWithRWKV(context: context)
       return
     }
 

@@ -9,16 +9,26 @@ import Foundation
 import Combine
 
 extension RimeContext {
-    /// Add RWKV predictions to current suggestions based on accumulated history
-    func updateSuggestionsWithRWKV() {
-        let history = RWKVInferenceManager.shared.getHistory()
-        let historyText = history.joined(separator: "")
-        NSLog("[RWKV][update] 开始推理, 历史上下文='\(historyText)', 历史词数=\(history.count), 模型状态=\(RWKVInferenceManager.shared.isReady ? "就绪" : "未就绪")")
+    /// Add RWKV predictions to current suggestions
+    /// - Parameter context: The actual text before the cursor, used directly as the RWKV prompt.
+    ///   When nil, falls back to the accumulated history.
+    func updateSuggestionsWithRWKV(context: String? = nil) {
+        let prompt: String
+        if let ctx = context, !ctx.isEmpty {
+            prompt = ctx
+        } else {
+            prompt = RWKVInferenceManager.shared.getHistory().joined(separator: "")
+        }
         
-        // Get RWKV predictions (already fixed in manager)
-        // Pass empty string as current text since we only use history
+        NSLog("[RWKV][update] 开始推理, prompt='\(prompt)', 模型状态=\(RWKVInferenceManager.shared.isReady ? "就绪" : "未就绪")")
+        
+        guard !prompt.isEmpty else {
+            NSLog("[RWKV][update] prompt为空, 跳过推理")
+            return
+        }
+        
         let startTime = CFAbsoluteTimeGetCurrent()
-        let rwkvPredictions = RWKVInferenceManager.shared.getPredictions(for: "", topK: 50)
+        let rwkvPredictions = RWKVInferenceManager.shared.getPredictionsWithPrompt(prompt, topK: 50)
         let elapsed = (CFAbsoluteTimeGetCurrent() - startTime) * 1000
         
         NSLog("[RWKV][update] 推理完成, 耗时=%.1fms, 结果数量=\(rwkvPredictions.count)", elapsed)
