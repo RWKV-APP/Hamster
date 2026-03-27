@@ -615,10 +615,27 @@ private struct SelectableTokenGridView: View {
   let tokens: [String]
   let displayIndices: [Int]
   @Binding var selectedIndices: Set<Int>
+  @State private var toggledIndicesInCurrentDrag: Set<Int> = []
+  @State private var itemFrames: [Int: CGRect] = [:]
 
   private let minCellWidth: CGFloat = 34
   private let cellHeight: CGFloat = 36
   private let spacing: CGFloat = 8
+
+  private func toggleSelection(for absoluteIndex: Int) {
+    if selectedIndices.contains(absoluteIndex) {
+      selectedIndices.remove(absoluteIndex)
+    } else {
+      selectedIndices.insert(absoluteIndex)
+    }
+  }
+
+  private func handleDrag(at location: CGPoint) {
+    guard let absoluteIndex = itemFrames.first(where: { _, frame in frame.contains(location) })?.key else { return }
+    guard !toggledIndicesInCurrentDrag.contains(absoluteIndex) else { return }
+    toggleSelection(for: absoluteIndex)
+    toggledIndicesInCurrentDrag.insert(absoluteIndex)
+  }
 
   var body: some View {
     GeometryReader { proxy in
@@ -640,6 +657,18 @@ private struct SelectableTokenGridView: View {
                     .frame(width: cellWidth, height: cellHeight)
                     .background(selectedIndices.contains(absoluteIndex) ? Color.accentColor.opacity(0.25) : Color(.secondarySystemBackground))
                     .cornerRadius(8)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                      toggleSelection(for: absoluteIndex)
+                    }
+                    .background(
+                      GeometryReader { itemProxy in
+                        Color.clear.preference(
+                          key: SelectableTokenGridItemFrameKey.self,
+                          value: [absoluteIndex: itemProxy.frame(in: .named("selectable-token-scroll"))]
+                        )
+                      }
+                    )
                 } else {
                   Color.clear
                     .frame(width: cellWidth, height: cellHeight)
@@ -651,21 +680,36 @@ private struct SelectableTokenGridView: View {
         .padding(.horizontal, 8)
         .padding(.bottom, 8)
       }
+      .coordinateSpace(name: "selectable-token-scroll")
+      .onPreferenceChange(SelectableTokenGridItemFrameKey.self) { value in
+        itemFrames = value
+      }
       .contentShape(Rectangle())
       .gesture(
-        DragGesture(minimumDistance: 0)
+        LongPressGesture(minimumDuration: 0.15)
+          .sequenced(before: DragGesture(minimumDistance: 0, coordinateSpace: .named("selectable-token-scroll")))
           .onChanged { value in
-            let localX = value.location.x - 8
-            let localY = value.location.y
-            guard localX >= 0, localY >= 0 else { return }
-            let col = Int(localX / (cellWidth + spacing))
-            let row = Int(localY / (cellHeight + spacing))
-            guard col >= 0, col < columns, row >= 0 else { return }
-            let idx = row * columns + col
-            guard idx >= 0, idx < displayIndices.count else { return }
-            selectedIndices.insert(displayIndices[idx])
+            switch value {
+            case .first(true):
+              toggledIndicesInCurrentDrag.removeAll()
+            case .second(true, let drag?):
+              handleDrag(at: drag.location)
+            default:
+              break
+            }
+          }
+          .onEnded { _ in
+            toggledIndicesInCurrentDrag.removeAll()
           }
       )
     }
+  }
+}
+
+private struct SelectableTokenGridItemFrameKey: PreferenceKey {
+  static var defaultValue: [Int: CGRect] = [:]
+
+  static func reduce(value: inout [Int: CGRect], nextValue: () -> [Int: CGRect]) {
+    value.merge(nextValue(), uniquingKeysWith: { _, new in new })
   }
 }
