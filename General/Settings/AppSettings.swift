@@ -893,6 +893,8 @@ enum HamsterKeyboardStatus: Equatable {
   case normal
   /// 键盘区域展开候选文字
   case keyboardAreaToExpandCandidates
+  /// 键盘区域显示剪贴板与快捷发送
+  case clipboardPanel
   /// 键盘区域调节高度
   case keyboardAreaAdjustmentHeight
   /// (输入)方案切换

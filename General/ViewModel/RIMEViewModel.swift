@@ -11,7 +11,6 @@ import ProgressHUD
 struct RIMEViewModel {
   let rimeContext: RimeContext
   let appSettings: HamsterAppSettings
-
   /// 部署
   /// - Returns: (是否成功, 失败时的错误信息)
   func deployment() -> (success: Bool, errorMessage: String?) {

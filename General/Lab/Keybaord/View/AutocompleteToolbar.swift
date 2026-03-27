@@ -8,6 +8,7 @@
 import IsScrolling
 import KeyboardKit
 import SwiftUI
+import UIKit
 
 @available(iOS 14, *)
 struct HamsterAutocompleteToolbar: View {
@@ -26,6 +27,7 @@ struct HamsterAutocompleteToolbar: View {
   @EnvironmentObject private var appSettings: HamsterAppSettings
   @EnvironmentObject private var rimeContext: RimeContext
   @EnvironmentObject private var actionHandler: HamsterKeyboardActionHandler
+  @StateObject private var clipboardPanelState = ClipboardPanelState()
 
   var foregroundColor: Color {
     guard let colorSchema = appearance.hamsterColorSchema else { return Color.standardButtonForeground(for: keyboardContext) }
@@ -43,9 +45,23 @@ struct HamsterAutocompleteToolbar: View {
       foregroundColor: foregroundColor,
       backgroundColor: backgroundColor,
       size: appSettings.candidateBarHeight,
-      imageName: appSettings.candidateBarArrowButtonImageName,
+      imageName: candidateBarButtonImageName,
       showDivider: appSettings.showDivider,
       action: {
+        if appSettings.keyboardStatus == .clipboardPanel {
+          withAnimation {
+            appSettings.keyboardStatus = .normal
+          }
+          return
+        }
+
+        if shouldShowClipboardButton {
+          withAnimation {
+            appSettings.keyboardStatus = .clipboardPanel
+          }
+          return
+        }
+
         if rimeContext.suggestions.isEmpty {
           actionHandler.handle(.release, on: .dismissKeyboard)
           return
@@ -59,9 +75,26 @@ struct HamsterAutocompleteToolbar: View {
     .opacity(showCandidateBarArrowButton ? 1 : 0)
   }
 
+  var candidateBarButtonImageName: String {
+    if appSettings.keyboardStatus == .clipboardPanel {
+      return "chevron.up"
+    }
+    if shouldShowClipboardButton {
+      return "doc.on.clipboard"
+    }
+    return appSettings.candidateBarArrowButtonImageName
+  }
+
   // 是否显示候选栏按钮
   var showCandidateBarArrowButton: Bool {
-    return appSettings.showKeyboardDismissButton || !rimeContext.suggestions.isEmpty || appSettings.keyboardStatus != .normal
+    return appSettings.showKeyboardDismissButton || !rimeContext.suggestions.isEmpty || appSettings.keyboardStatus != .normal || shouldShowClipboardButton
+  }
+
+  // 当前条件下显示剪贴板按钮
+  var shouldShowClipboardButton: Bool {
+    appSettings.keyboardStatus == .normal &&
+      rimeContext.suggestions.isEmpty &&
+      clipboardPanelState.hasClipboardContent
   }
 
   // 水平候选区
@@ -148,6 +181,28 @@ struct HamsterAutocompleteToolbar: View {
     .frame(width: keyboardSize.width - appSettings.candidateBarHeight, height: keyboardSize.height + appSettings.candidateBarHeight)
   }
 
+  // 剪贴板与快捷发送视图
+  var clipboardPanelView: some View {
+    ClipboardPanelView(
+      panelState: clipboardPanelState,
+      keyboardSize: keyboardSize,
+      candidateBarHeight: appSettings.candidateBarHeight,
+      foregroundColor: foregroundColor,
+      onClose: {
+        withAnimation {
+          appSettings.keyboardStatus = .normal
+        }
+      },
+      onSendText: { text in
+        actionHandler.handle(.release, on: .custom(named: text))
+        withAnimation {
+          appSettings.keyboardStatus = .normal
+        }
+      }
+    )
+    .frame(width: keyboardSize.width, height: keyboardSize.height + appSettings.candidateBarHeight)
+  }
+
   var body: some View {
     // 候选区域
     ZStack(alignment: .topLeading) {
@@ -171,8 +226,19 @@ struct HamsterAutocompleteToolbar: View {
       if appSettings.keyboardStatus == .switchInputSchema {
         switchInputSchemaView
       }
+
+      // 剪贴板与快捷发送
+      if appSettings.keyboardStatus == .clipboardPanel {
+        clipboardPanelView
+      }
     }
     .frame(width: keyboardSize.width, height: keyboardSize.height + appSettings.candidateBarHeight)
+    .onAppear {
+      clipboardPanelState.refreshClipboardIfNeeded()
+    }
+    .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
+      clipboardPanelState.refreshClipboardIfNeeded()
+    }
   }
 }
 
@@ -186,5 +252,417 @@ struct AutocompleteToolbar_Previews: PreviewProvider {
 //      .environmentObject(AutocompleteContext())
 //      .environmentObject(ActionCalloutContext.preview)
 //      .environmentObject(InputCalloutContext.preview)
+  }
+}
+
+private final class ClipboardPanelState: ObservableObject {
+  @Published var clipboardItems: [String] = []
+  @Published var quickSendItems: [String] = []
+  @Published var selectedTab: ClipboardPanelTab = .clipboard
+
+  private let historyKey = "keyboard.clipboard.history"
+  private let quickSendKey = "keyboard.quickSend.items"
+  private let maxHistoryCount = 20
+  private var suppressedClipboardValue: String?
+
+  init() {
+    clipboardItems = UserDefaults.hamsterSettingsDefault.stringArray(forKey: historyKey) ?? []
+    quickSendItems = UserDefaults.hamsterSettingsDefault.stringArray(forKey: quickSendKey) ?? ["收到", "好的", "谢谢", "稍后回复"]
+    if UserDefaults.hamsterSettingsDefault.stringArray(forKey: quickSendKey) == nil {
+      UserDefaults.hamsterSettingsDefault.set(quickSendItems, forKey: quickSendKey)
+    }
+  }
+
+  var hasClipboardContent: Bool {
+    !(UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+  }
+
+  func refreshClipboardIfNeeded() {
+    guard let value = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else {
+      return
+    }
+
+    if let suppressedClipboardValue, suppressedClipboardValue == value {
+      return
+    }
+
+    // 剪贴板内容发生变化后，解除抑制，允许新内容进入列表
+    if let suppressedClipboardValue, suppressedClipboardValue != value {
+      self.suppressedClipboardValue = nil
+    }
+
+    if clipboardItems.first == value {
+      return
+    }
+
+    clipboardItems.removeAll { $0 == value }
+    clipboardItems.insert(value, at: 0)
+    if clipboardItems.count > maxHistoryCount {
+      clipboardItems = Array(clipboardItems.prefix(maxHistoryCount))
+    }
+    UserDefaults.hamsterSettingsDefault.set(clipboardItems, forKey: historyKey)
+  }
+
+  func clearClipboardHistory() {
+    clipboardItems = []
+    UserDefaults.hamsterSettingsDefault.set(clipboardItems, forKey: historyKey)
+  }
+
+  func addQuickSendItem(_ text: String) {
+    let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !value.isEmpty else { return }
+    quickSendItems.removeAll { $0 == value }
+    quickSendItems.insert(value, at: 0)
+    quickSendItems = Array(quickSendItems.prefix(maxHistoryCount))
+    UserDefaults.hamsterSettingsDefault.set(quickSendItems, forKey: quickSendKey)
+  }
+
+  func removeClipboardItem(_ text: String) {
+    clipboardItems.removeAll { $0 == text }
+    UserDefaults.hamsterSettingsDefault.set(clipboardItems, forKey: historyKey)
+    if UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines) == text {
+      suppressedClipboardValue = text
+    }
+  }
+
+  func moveQuickSendItemToTop(_ text: String) {
+    quickSendItems.removeAll { $0 == text }
+    quickSendItems.insert(text, at: 0)
+    UserDefaults.hamsterSettingsDefault.set(quickSendItems, forKey: quickSendKey)
+  }
+
+  func removeQuickSendItem(_ text: String) {
+    quickSendItems.removeAll { $0 == text }
+    UserDefaults.hamsterSettingsDefault.set(quickSendItems, forKey: quickSendKey)
+  }
+
+  func updateQuickSendItem(from oldText: String, to newText: String) {
+    let value = newText.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !value.isEmpty else { return }
+    guard let idx = quickSendItems.firstIndex(of: oldText) else { return }
+    quickSendItems.removeAll { $0 == value }
+    if idx <= quickSendItems.count {
+      quickSendItems.insert(value, at: idx)
+    } else {
+      quickSendItems.append(value)
+    }
+    UserDefaults.hamsterSettingsDefault.set(quickSendItems, forKey: quickSendKey)
+  }
+}
+
+private enum ClipboardPanelTab: String, CaseIterable, Identifiable {
+  case clipboard = "剪贴板"
+  case quickSend = "快捷发送"
+
+  var id: String { rawValue }
+}
+
+private struct ClipboardPanelView: View {
+  @ObservedObject var panelState: ClipboardPanelState
+  let keyboardSize: CGSize
+  let candidateBarHeight: CGFloat
+  let foregroundColor: Color
+  let onClose: () -> Void
+  let onSendText: (String) -> Void
+  @State private var selectingText: String?
+  @State private var editingQuickSendText = ""
+  @State private var editingQuickSendOriginal = ""
+  @State private var showQuickSendEditor = false
+
+  var currentItems: [String] {
+    panelState.selectedTab == .clipboard ? panelState.clipboardItems : panelState.quickSendItems
+  }
+
+  var body: some View {
+    Group {
+      if let selectingText {
+        SelectWordsView(
+          sourceText: selectingText,
+          foregroundColor: foregroundColor,
+          onBack: { self.selectingText = nil },
+          onInsert: { text in
+            onSendText(text)
+            self.selectingText = nil
+          }
+        )
+      } else {
+        VStack(spacing: 0) {
+          header
+          listView
+          Spacer(minLength: 0)
+        }
+      }
+    }
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    .background(Color(.systemBackground))
+    .clipShape(TopRoundedRectangle(radius: 12))
+    .clipped()
+    .sheet(isPresented: $showQuickSendEditor) {
+      NavigationView {
+        VStack(spacing: 12) {
+          TextField("编辑快捷发送内容", text: $editingQuickSendText)
+            .textFieldStyle(.roundedBorder)
+            .padding(.horizontal, 12)
+          Spacer()
+        }
+        .padding(.top, 12)
+        .navigationTitle("编辑")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+          ToolbarItem(placement: .cancellationAction) {
+            Button("取消") { showQuickSendEditor = false }
+          }
+          ToolbarItem(placement: .confirmationAction) {
+            Button("保存") {
+              panelState.updateQuickSendItem(from: editingQuickSendOriginal, to: editingQuickSendText)
+              showQuickSendEditor = false
+            }
+          }
+        }
+      }
+    }
+  }
+
+  private var header: some View {
+    HStack(spacing: 8) {
+      Button(action: onClose) {
+        Image(systemName: "arrow.left")
+          .foregroundColor(foregroundColor)
+          .frame(width: 28, height: 28)
+      }
+
+      Picker("", selection: $panelState.selectedTab) {
+        ForEach(ClipboardPanelTab.allCases) { tab in
+          Text(tab.rawValue).tag(tab)
+        }
+      }
+      .pickerStyle(.segmented)
+    }
+    .padding(.horizontal, 8)
+    .padding(.top, 0)
+    .padding(.bottom, 6)
+  }
+
+  private var listView: some View {
+    ScrollView {
+      LazyVStack(spacing: 0) {
+        ForEach(Array(currentItems.enumerated()), id: \.offset) { _, item in
+          HStack(spacing: 8) {
+            Button(action: {
+              onSendText(item)
+            }) {
+              Text(item)
+                .foregroundColor(.primary)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .buttonStyle(.plain)
+
+            if panelState.selectedTab == .clipboard {
+              Menu {
+                Button("快捷发送") {
+                  panelState.addQuickSendItem(item)
+                }
+                Button("选词") {
+                  selectingText = item
+                }
+                Button(action: {
+                  panelState.removeClipboardItem(item)
+                }) {
+                  Text("删除").foregroundColor(.red)
+                }
+              } label: {
+                Image(systemName: "ellipsis")
+                  .font(.system(size: 18, weight: .semibold))
+                  .foregroundColor(.primary)
+                  .frame(width: 28, height: 28, alignment: .trailing)
+              }
+              .buttonStyle(.plain)
+            } else if panelState.selectedTab == .quickSend {
+              Menu {
+                Button("置顶") {
+                  panelState.moveQuickSendItemToTop(item)
+                }
+                Button("编辑") {
+                  editingQuickSendOriginal = item
+                  editingQuickSendText = item
+                  showQuickSendEditor = true
+                }
+                Button(action: {
+                  panelState.removeQuickSendItem(item)
+                }) {
+                  Text("删除").foregroundColor(.red)
+                }
+              } label: {
+                Image(systemName: "ellipsis")
+                  .font(.system(size: 18, weight: .semibold))
+                  .foregroundColor(.primary)
+                  .frame(width: 28, height: 28, alignment: .trailing)
+              }
+              .buttonStyle(.plain)
+            }
+          }
+          .padding(.horizontal, 10)
+          .padding(.vertical, 12)
+          .background(Color(.secondarySystemBackground))
+          .cornerRadius(8)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .contentShape(Rectangle())
+          .padding(.horizontal, 8)
+          .padding(.vertical, 4)
+        }
+      }
+    }
+  }
+}
+
+private struct TopRoundedRectangle: Shape {
+  let radius: CGFloat
+
+  func path(in rect: CGRect) -> Path {
+    let path = UIBezierPath(
+      roundedRect: rect,
+      byRoundingCorners: [.topLeft, .topRight],
+      cornerRadii: CGSize(width: radius, height: radius)
+    )
+    return Path(path.cgPath)
+  }
+}
+
+private struct SelectWordsView: View {
+  let sourceText: String
+  let foregroundColor: Color
+  let onBack: () -> Void
+  let onInsert: (String) -> Void
+
+  @State private var searchKeyword: String = ""
+  @State private var showSearchField = false
+  @State private var selectedIndices: Set<Int> = []
+
+  private var tokens: [String] {
+    sourceText
+      .map { String($0) }
+      .filter { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+  }
+
+  private var filteredIndices: [Int] {
+    if searchKeyword.isEmpty {
+      return Array(tokens.indices)
+    }
+    return tokens.indices.filter { tokens[$0].localizedCaseInsensitiveContains(searchKeyword) }
+  }
+
+  private var selectedText: String {
+    selectedIndices.sorted().map { tokens[$0] }.joined()
+  }
+
+  var body: some View {
+    VStack(spacing: 0) {
+      HStack(spacing: 8) {
+        Button(action: onBack) {
+          Image(systemName: "arrow.left")
+            .foregroundColor(foregroundColor)
+            .frame(width: 28, height: 28)
+        }
+
+        Text("滑动选词")
+          .font(.headline)
+          .frame(maxWidth: .infinity, alignment: .center)
+
+        Button("搜索") {
+          showSearchField.toggle()
+        }
+        .foregroundColor(foregroundColor)
+      }
+      .padding(.horizontal, 8)
+      .padding(.vertical, 8)
+
+      if showSearchField {
+        TextField("输入关键字", text: $searchKeyword)
+          .textFieldStyle(.roundedBorder)
+          .padding(.horizontal, 8)
+          .padding(.bottom, 8)
+      }
+
+      SelectableTokenGridView(
+        tokens: tokens,
+        displayIndices: filteredIndices,
+        selectedIndices: $selectedIndices
+      )
+
+      Button(action: {
+        let text = selectedText
+        guard !text.isEmpty else { return }
+        onInsert(text)
+      }) {
+        Text(selectedText.isEmpty ? "插入选中" : "插入选中: \(selectedText)")
+          .frame(maxWidth: .infinity)
+          .padding(.vertical, 12)
+          .background(Color(.secondarySystemBackground))
+          .cornerRadius(10)
+      }
+      .buttonStyle(.plain)
+      .padding(8)
+    }
+  }
+}
+
+private struct SelectableTokenGridView: View {
+  let tokens: [String]
+  let displayIndices: [Int]
+  @Binding var selectedIndices: Set<Int>
+
+  private let minCellWidth: CGFloat = 34
+  private let cellHeight: CGFloat = 36
+  private let spacing: CGFloat = 8
+
+  var body: some View {
+    GeometryReader { proxy in
+      let columns = max(Int((proxy.size.width + spacing) / (minCellWidth + spacing)), 1)
+      let totalSpacing = CGFloat(columns - 1) * spacing
+      let cellWidth = max(minCellWidth, floor((proxy.size.width - totalSpacing) / CGFloat(columns)))
+      let rows = Int(ceil(Double(displayIndices.count) / Double(columns)))
+
+      ScrollView {
+        VStack(spacing: spacing) {
+          ForEach(0 ..< rows, id: \.self) { row in
+            HStack(spacing: spacing) {
+              ForEach(0 ..< columns, id: \.self) { col in
+                let i = row * columns + col
+                if i < displayIndices.count {
+                  let absoluteIndex = displayIndices[i]
+                  Text(tokens[absoluteIndex])
+                    .font(.system(size: 20))
+                    .frame(width: cellWidth, height: cellHeight)
+                    .background(selectedIndices.contains(absoluteIndex) ? Color.accentColor.opacity(0.25) : Color(.secondarySystemBackground))
+                    .cornerRadius(8)
+                } else {
+                  Color.clear
+                    .frame(width: cellWidth, height: cellHeight)
+                }
+              }
+            }
+          }
+        }
+        .padding(.horizontal, 8)
+        .padding(.bottom, 8)
+      }
+      .contentShape(Rectangle())
+      .gesture(
+        DragGesture(minimumDistance: 0)
+          .onChanged { value in
+            let localX = value.location.x - 8
+            let localY = value.location.y
+            guard localX >= 0, localY >= 0 else { return }
+            let col = Int(localX / (cellWidth + spacing))
+            let row = Int(localY / (cellHeight + spacing))
+            guard col >= 0, col < columns, row >= 0 else { return }
+            let idx = row * columns + col
+            guard idx >= 0, idx < displayIndices.count else { return }
+            selectedIndices.insert(displayIndices[idx])
+          }
+      )
+    }
   }
 }
