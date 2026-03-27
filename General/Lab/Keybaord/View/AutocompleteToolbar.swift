@@ -374,29 +374,32 @@ private struct ClipboardPanelView: View {
   }
 
   var body: some View {
-    Group {
-      if let selectingText {
-        SelectWordsView(
-          sourceText: selectingText,
-          foregroundColor: foregroundColor,
-          onBack: { self.selectingText = nil },
-          onInsert: { text in
-            onSendText(text)
-            self.selectingText = nil
+    ZStack(alignment: .top) {
+      TopRoundedRectangle(radius: 12)
+        .fill(Color(.systemBackground))
+
+      Group {
+        if let selectingText {
+          SelectWordsView(
+            sourceText: selectingText,
+            foregroundColor: foregroundColor,
+            onBack: { self.selectingText = nil },
+            onInsert: { text in
+              onSendText(text)
+              self.selectingText = nil
+            }
+          )
+        } else {
+          VStack(spacing: 0) {
+            header
+            listView
+            Spacer(minLength: 0)
           }
-        )
-      } else {
-        VStack(spacing: 0) {
-          header
-          listView
-          Spacer(minLength: 0)
+          .padding(.top, 5)
         }
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    .background(Color(.systemBackground))
-    .clipShape(TopRoundedRectangle(radius: 12))
-    .clipped()
     .sheet(isPresented: $showQuickSendEditor) {
       NavigationView {
         VStack(spacing: 12) {
