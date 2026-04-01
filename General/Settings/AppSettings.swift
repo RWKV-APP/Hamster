@@ -718,6 +718,13 @@ public class HamsterAppSettings: ObservableObject {
   @Published
   var keyboardStatus: HamsterKeyboardStatus = .normal
 
+  // 快捷发送编辑态: 临时编辑内容, 无需持久化
+  @Published
+  var quickSendEditorOriginalText: String = ""
+
+  @Published
+  var quickSendEditorDraftText: String = ""
+
   // Rime: 使用鼠须管配置
   @Published
   var rimeUseSquirrelSettings: Bool {
@@ -895,6 +902,8 @@ enum HamsterKeyboardStatus: Equatable {
   case keyboardAreaToExpandCandidates
   /// 键盘区域显示剪贴板与快捷发送
   case clipboardPanel
+  /// 快捷发送内联编辑
+  case quickSendEditor
   /// 键盘区域调节高度
   case keyboardAreaAdjustmentHeight
   /// (输入)方案切换
@@ -904,6 +913,14 @@ enum HamsterKeyboardStatus: Equatable {
 }
 
 extension HamsterAppSettings {
+  var quickSendEditorPanelHeight: CGFloat {
+    max(candidateBarHeight + 140, 190)
+  }
+
+  var shouldShowBaseKeyboard: Bool {
+    keyboardStatus == .normal || keyboardStatus == .quickSendEditor
+  }
+
   // 候选栏按钮图片
   var candidateBarArrowButtonImageName: String {
     if keyboardStatus == .normal {

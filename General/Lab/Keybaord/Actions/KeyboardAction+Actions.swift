@@ -87,6 +87,10 @@ extension KeyboardAction {
     case .dismissKeyboard: return { $0?.dismissKeyboard() }
     case .emoji(let emoji): return {
         if let ivc = $0, let ivc = ivc as? HamsterKeyboardViewController {
+          if ivc.isQuickSendEditorActive {
+            ivc.inputTextPatch(emoji.char, false)
+            return
+          }
           ivc.textDocumentProxy.insertText(emoji.char)
         }
       }
@@ -123,7 +127,7 @@ extension KeyboardAction {
           let index = Int(name.dropFirst(prefix.count))
           if let ivc = $0, let ivc = ivc as? HamsterKeyboardViewController, let index = index {
             _ = ivc.selectCandidateIndex(index: index)
-            if ivc.rimeContext.userInputKey.isEmpty {
+            if ivc.rimeContext.userInputKey.isEmpty, !ivc.isQuickSendEditorActive {
               ivc.appSettings.keyboardStatus = .normal
             }
           }

@@ -55,6 +55,13 @@ struct HamsterAutocompleteToolbar: View {
           return
         }
 
+        if appSettings.keyboardStatus == .quickSendEditor {
+          withAnimation {
+            appSettings.keyboardStatus = .clipboardPanel
+          }
+          return
+        }
+
         if shouldShowClipboardButton {
           withAnimation {
             appSettings.keyboardStatus = .clipboardPanel
@@ -87,6 +94,9 @@ struct HamsterAutocompleteToolbar: View {
 
   // 是否显示候选栏按钮
   var showCandidateBarArrowButton: Bool {
+    if appSettings.keyboardStatus == .quickSendEditor {
+      return false
+    }
     return appSettings.showKeyboardDismissButton || !rimeContext.suggestions.isEmpty || appSettings.keyboardStatus != .normal || shouldShowClipboardButton
   }
 
@@ -193,6 +203,14 @@ struct HamsterAutocompleteToolbar: View {
           appSettings.keyboardStatus = .normal
         }
       },
+      onEditQuickSend: { text in
+        appSettings.quickSendEditorOriginalText = text
+        appSettings.quickSendEditorDraftText = text
+        rimeContext.reset()
+        withAnimation {
+          appSettings.keyboardStatus = .quickSendEditor
+        }
+      },
       onSendText: { text in
         actionHandler.handle(.release, on: .custom(named: text))
         withAnimation {
@@ -201,6 +219,54 @@ struct HamsterAutocompleteToolbar: View {
       }
     )
     .frame(width: keyboardSize.width, height: keyboardSize.height + appSettings.candidateBarHeight)
+  }
+
+  var quickSendEditorView: some View {
+    let contentHeight = appSettings.quickSendEditorPanelHeight + appSettings.candidateBarHeight
+    return VStack(spacing: 0) {
+      QuickSendInlineEditorView(
+        text: $appSettings.quickSendEditorDraftText,
+        candidateBarHeight: appSettings.candidateBarHeight,
+        inputCode: rimeContext.userInputKey,
+        foregroundColor: foregroundColor,
+        onBack: {
+          appSettings.quickSendEditorOriginalText = ""
+          appSettings.quickSendEditorDraftText = ""
+          rimeContext.reset()
+          withAnimation {
+            appSettings.keyboardStatus = .clipboardPanel
+          }
+        },
+        onSave: {
+          let draft = appSettings.quickSendEditorDraftText.trimmingCharacters(in: .whitespacesAndNewlines)
+          guard !draft.isEmpty else { return }
+          clipboardPanelState.updateQuickSendItem(
+            from: appSettings.quickSendEditorOriginalText,
+            to: draft
+          )
+          appSettings.quickSendEditorOriginalText = ""
+          appSettings.quickSendEditorDraftText = ""
+          rimeContext.reset()
+          withAnimation {
+            appSettings.keyboardStatus = .clipboardPanel
+          }
+        }
+      )
+
+      horizontalCandidateBar
+        .frame(height: appSettings.candidateBarHeight)
+        .background(backgroundColor)
+
+      Spacer(minLength: 0)
+    }
+    .frame(width: keyboardSize.width, height: contentHeight, alignment: .top)
+  }
+
+  var toolbarContainerHeight: CGFloat {
+    if appSettings.keyboardStatus == .quickSendEditor {
+      return appSettings.quickSendEditorPanelHeight + appSettings.candidateBarHeight
+    }
+    return keyboardSize.height + appSettings.candidateBarHeight
   }
 
   var body: some View {
@@ -231,13 +297,19 @@ struct HamsterAutocompleteToolbar: View {
       if appSettings.keyboardStatus == .clipboardPanel {
         clipboardPanelView
       }
+
+      if appSettings.keyboardStatus == .quickSendEditor {
+        quickSendEditorView
+      }
     }
-    .frame(width: keyboardSize.width, height: keyboardSize.height + appSettings.candidateBarHeight)
+    .frame(width: keyboardSize.width, height: toolbarContainerHeight)
     .onAppear {
       clipboardPanelState.refreshClipboardIfNeeded()
+      clipboardPanelState.refreshQuickSendItems()
     }
     .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { _ in
       clipboardPanelState.refreshClipboardIfNeeded()
+      clipboardPanelState.refreshQuickSendItems()
     }
   }
 }
@@ -348,6 +420,10 @@ private final class ClipboardPanelState: ObservableObject {
     }
     UserDefaults.hamsterSettingsDefault.set(quickSendItems, forKey: quickSendKey)
   }
+
+  func refreshQuickSendItems() {
+    quickSendItems = UserDefaults.hamsterSettingsDefault.stringArray(forKey: quickSendKey) ?? quickSendItems
+  }
 }
 
 private enum ClipboardPanelTab: String, CaseIterable, Identifiable {
@@ -363,12 +439,9 @@ private struct ClipboardPanelView: View {
   let candidateBarHeight: CGFloat
   let foregroundColor: Color
   let onClose: () -> Void
+  let onEditQuickSend: (String) -> Void
   let onSendText: (String) -> Void
   @State private var selectingText: String?
-  @State private var editingQuickSendText = ""
-  @State private var editingQuickSendOriginal = ""
-  @State private var showQuickSendEditor = false
-
   var currentItems: [String] {
     panelState.selectedTab == .clipboard ? panelState.clipboardItems : panelState.quickSendItems
   }
@@ -400,30 +473,6 @@ private struct ClipboardPanelView: View {
       }
     }
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-    .sheet(isPresented: $showQuickSendEditor) {
-      NavigationView {
-        VStack(spacing: 12) {
-          TextField("编辑快捷发送内容", text: $editingQuickSendText)
-            .textFieldStyle(.roundedBorder)
-            .padding(.horizontal, 12)
-          Spacer()
-        }
-        .padding(.top, 12)
-        .navigationTitle("编辑")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-          ToolbarItem(placement: .cancellationAction) {
-            Button("取消") { showQuickSendEditor = false }
-          }
-          ToolbarItem(placement: .confirmationAction) {
-            Button("保存") {
-              panelState.updateQuickSendItem(from: editingQuickSendOriginal, to: editingQuickSendText)
-              showQuickSendEditor = false
-            }
-          }
-        }
-      }
-    }
   }
 
   private var header: some View {
@@ -488,9 +537,7 @@ private struct ClipboardPanelView: View {
                   panelState.moveQuickSendItemToTop(item)
                 }
                 Button("编辑") {
-                  editingQuickSendOriginal = item
-                  editingQuickSendText = item
-                  showQuickSendEditor = true
+                  onEditQuickSend(item)
                 }
                 Button(action: {
                   panelState.removeQuickSendItem(item)
@@ -702,6 +749,140 @@ private struct SelectableTokenGridView: View {
             toggledIndicesInCurrentDrag.removeAll()
           }
       )
+    }
+  }
+}
+
+private struct QuickSendInlineEditorView: View {
+  @Binding var text: String
+  let candidateBarHeight: CGFloat
+  let inputCode: String
+  let foregroundColor: Color
+  let onBack: () -> Void
+  let onSave: () -> Void
+
+  private var panelHeight: CGFloat {
+    max(candidateBarHeight + 140, 190)
+  }
+
+  var body: some View {
+    TopRoundedRectangle(radius: 12)
+      .fill(Color(.systemBackground))
+      .overlay(editorContent, alignment: .top)
+      .frame(height: panelHeight, alignment: .top)
+  }
+
+  private var editorContent: some View {
+    VStack(spacing: 8) {
+      HStack(spacing: 8) {
+        Button(action: onBack) {
+          Image(systemName: "xmark")
+            .font(.system(size: 16, weight: .semibold))
+            .foregroundColor(foregroundColor)
+            .frame(width: 36, height: 36)
+            .background(Color(.secondarySystemBackground))
+            .clipShape(Circle())
+        }
+
+        Text("添加快捷发送")
+          .font(.headline)
+          .frame(maxWidth: .infinity, alignment: .center)
+
+        Button("完成") {
+          onSave()
+        }
+        .foregroundColor(foregroundColor)
+        .frame(minWidth: 36)
+      }
+
+      VStack(spacing: 0) {
+        ScrollView(.vertical, showsIndicators: false) {
+          Text(text.isEmpty ? "使用下方键盘输入快捷发送内容" : text)
+            .foregroundColor(text.isEmpty ? Color.secondary : Color.primary)
+            .font(.system(size: 18))
+            .frame(maxWidth: .infinity, minHeight: 78, alignment: .topLeading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 14)
+            .padding(.top, 14)
+            .padding(.bottom, 12)
+        }
+
+        Divider()
+
+        HStack(spacing: 8) {
+          Text(inputCode.isEmpty ? "使用下方键盘继续输入" : "输入码为 \"\(inputCode)\"")
+            .foregroundColor(.secondary)
+            .font(.system(size: 15))
+            .lineLimit(1)
+
+          Spacer()
+
+          if !inputCode.isEmpty {
+            Text("选词")
+              .foregroundColor(foregroundColor)
+              .font(.system(size: 15, weight: .medium))
+          }
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 12)
+      }
+      .background(Color(.secondarySystemBackground))
+      .cornerRadius(16)
+    }
+    .padding(.horizontal, 12)
+    .padding(.top, 4)
+    .padding(.bottom, 6)
+  }
+}
+
+private struct AutoFocusTextView: UIViewRepresentable {
+  @Binding var text: String
+  var shouldAutoFocus: Bool = true
+
+  func makeCoordinator() -> Coordinator {
+    Coordinator(text: $text)
+  }
+
+  func makeUIView(context: Context) -> UITextView {
+    let textView = UITextView()
+    textView.backgroundColor = .clear
+    textView.font = .systemFont(ofSize: 17)
+    textView.delegate = context.coordinator
+    textView.text = text
+    textView.textContainerInset = UIEdgeInsets(top: 8, left: 8, bottom: 8, right: 8)
+    textView.autocorrectionType = .default
+    textView.autocapitalizationType = .sentences
+
+    if shouldAutoFocus {
+      DispatchQueue.main.async {
+        textView.becomeFirstResponder()
+      }
+    }
+
+    return textView
+  }
+
+  func updateUIView(_ uiView: UITextView, context: Context) {
+    if uiView.text != text {
+      uiView.text = text
+    }
+
+    if shouldAutoFocus, !uiView.isFirstResponder {
+      DispatchQueue.main.async {
+        uiView.becomeFirstResponder()
+      }
+    }
+  }
+
+  final class Coordinator: NSObject, UITextViewDelegate {
+    @Binding var text: String
+
+    init(text: Binding<String>) {
+      _text = text
+    }
+
+    func textViewDidChange(_ textView: UITextView) {
+      text = textView.text
     }
   }
 }

@@ -25,6 +25,7 @@ struct HamsterApp: App {
   @State var loadingMessage: String = ""
   @State var isLoading = false
   @State var metadataProvider: MetadataProvider?
+  @State private var quickSendEditorRequest: QuickSendEditorRequest?
 
   var body: some Scene {
     WindowGroup {
@@ -78,6 +79,11 @@ struct HamsterApp: App {
         }
       }
       .onOpenURL(perform: openURL)
+      .sheet(item: $quickSendEditorRequest) { request in
+        QuickSendEditorView(request: request) {
+          quickSendEditorRequest = nil
+        }
+      }
       .onAppear(perform: appLoadData)
       .onDisappear {
         metadataProvider = nil
@@ -207,6 +213,14 @@ struct HamsterApp: App {
   func openURL(_ url: URL) {
     Logger.shared.log.info("open url: \(url)")
 
+    if url.absoluteString.hasPrefix(AppConstants.quickSendEditURL) {
+      let defaults = UserDefaults.hamsterSettingsDefault
+      let original = defaults.string(forKey: AppConstants.quickSendEditOriginalKey) ?? ""
+      let draft = defaults.string(forKey: AppConstants.quickSendEditDraftKey) ?? original
+      quickSendEditorRequest = QuickSendEditorRequest(originalText: original, draftText: draft)
+      return
+    }
+
     if url.pathExtension.lowercased() == "zip" {
       // Loading: 开启加载页面
       ProgressHUD.show("Zip文件解析中...", interaction: false)
@@ -245,6 +259,104 @@ struct HamsterApp: App {
 
         ProgressHUD.showSuccess("Zip文件导入成功", interaction: false, delay: 1.5)
       }
+    }
+  }
+}
+
+private struct QuickSendEditorRequest: Identifiable {
+  let id = UUID()
+  let originalText: String
+  let draftText: String
+}
+
+private struct QuickSendEditorView: View {
+  let request: QuickSendEditorRequest
+  let onClose: () -> Void
+  @State private var text: String
+
+  init(request: QuickSendEditorRequest, onClose: @escaping () -> Void) {
+    self.request = request
+    self.onClose = onClose
+    _text = State(initialValue: request.draftText)
+  }
+
+  var body: some View {
+    NavigationView {
+      AppAutoFocusTextView(text: $text)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .navigationTitle("编辑快捷发送")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+          ToolbarItem(placement: .cancellationAction) {
+            Button("取消", action: onClose)
+          }
+          ToolbarItem(placement: .confirmationAction) {
+            Button("保存") {
+              save()
+              onClose()
+            }
+          }
+        }
+    }
+  }
+
+  private func save() {
+    let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !value.isEmpty else { return }
+
+    let defaults = UserDefaults.hamsterSettingsDefault
+    var items = defaults.stringArray(forKey: AppConstants.quickSendItemsKey) ?? []
+    if let index = items.firstIndex(of: request.originalText) {
+      items.removeAll { $0 == value }
+      items[index] = value
+    } else {
+      items.removeAll { $0 == value }
+      items.insert(value, at: 0)
+    }
+
+    defaults.set(items, forKey: AppConstants.quickSendItemsKey)
+    defaults.removeObject(forKey: AppConstants.quickSendEditOriginalKey)
+    defaults.removeObject(forKey: AppConstants.quickSendEditDraftKey)
+  }
+}
+
+private struct AppAutoFocusTextView: UIViewRepresentable {
+  @Binding var text: String
+
+  func makeCoordinator() -> Coordinator {
+    Coordinator(text: $text)
+  }
+
+  func makeUIView(context: Context) -> UITextView {
+    let textView = UITextView()
+    textView.backgroundColor = .clear
+    textView.font = .systemFont(ofSize: 17)
+    textView.delegate = context.coordinator
+    textView.text = text
+    textView.textContainerInset = UIEdgeInsets(top: 12, left: 12, bottom: 12, right: 12)
+
+    DispatchQueue.main.async {
+      textView.becomeFirstResponder()
+    }
+
+    return textView
+  }
+
+  func updateUIView(_ uiView: UITextView, context: Context) {
+    if uiView.text != text {
+      uiView.text = text
+    }
+  }
+
+  final class Coordinator: NSObject, UITextViewDelegate {
+    @Binding var text: String
+
+    init(text: Binding<String>) {
+      _text = text
+    }
+
+    func textViewDidChange(_ textView: UITextView) {
+      text = textView.text
     }
   }
 }

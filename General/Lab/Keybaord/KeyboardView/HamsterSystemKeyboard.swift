@@ -69,9 +69,6 @@ public struct HamsterSystemKeyboard<ButtonView: View>: View {
 //      + layout.idealItemInsets.top + layout.idealItemInsets.bottom + appSettings.candidateBarHeight
 //      + appSettings.candidateBarHeight
 
-    // 键盘高度+候选栏高度
-    self.totalKeyboardHeight = keyboardHeight + appSettings.candidateBarHeight
-
     // 键盘宽度
     self.keyboardWidth = width
     Logger.shared.log.debug("HamsterSystemKeyboard width: \(keyboardWidth), height: \(keyboardHeight)")
@@ -205,7 +202,6 @@ public struct HamsterSystemKeyboard<ButtonView: View>: View {
   private let buttonView: ButtonViewBuilder
   private let keyboardWidth: CGFloat
   private let keyboardHeight: CGFloat
-  private let totalKeyboardHeight: CGFloat
 
   private let layout: KeyboardLayout
   private let layoutConfig: KeyboardLayoutConfiguration
@@ -272,17 +268,26 @@ public struct HamsterSystemKeyboard<ButtonView: View>: View {
     keyboardWidth - handModeChangePaneWidth
   }
 
+  // 编辑态需要在候选栏上方额外撑出一段空间，避免覆盖键盘按键
+  var quickSendEditorExtraHeight: CGFloat {
+    appSettings.keyboardStatus == .quickSendEditor ? appSettings.quickSendEditorPanelHeight : 0
+  }
+
+  var totalKeyboardHeight: CGFloat {
+    keyboardHeight + appSettings.candidateBarHeight + quickSendEditorExtraHeight
+  }
+
   public var body: some View {
     ZStack(alignment: .bottom) {
       autocompleteToolbar
-        .frame(width: realKeyboardWidth, height: totalKeyboardHeight)
+        .frame(width: realKeyboardWidth, height: totalKeyboardHeight, alignment: .top)
 
       keyboardView
         .frame(width: realKeyboardWidth)
-        .opacity(appSettings.keyboardStatus == .normal ? 1 : 0)
+        .opacity(appSettings.shouldShowBaseKeyboard ? 1 : 0)
         .overlay(GeometryReader { proxy in Color.clear.preference(key: SizePreferenceKey.self, value: proxy.size) })
     }
-    .frame(width: realKeyboardWidth)
+    .frame(width: realKeyboardWidth, height: totalKeyboardHeight)
     .background(appearance.backgroundStyle.backgroundView)
     .onPreferenceChange(SizePreferenceKey.self) { value in keyboardSize = value }
     .oneHandKeyboard(enable: canEnableOneHand, realKeyboardWidth: realKeyboardWidth, oneHandWidth: handModeChangePaneWidth)

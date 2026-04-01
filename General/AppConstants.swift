@@ -21,6 +21,10 @@ enum AppConstants {
 
   // 注意: 此值需要与info.plist中的参数保持一致
   static let appURL = "hamster://com.rwkvos.app.Hamster"
+  static let quickSendEditURL = "hamster://com.rwkvos.app.Hamster/quick-send/edit"
+  static let quickSendItemsKey = "keyboard.quickSend.items"
+  static let quickSendEditOriginalKey = "keyboard.quickSend.edit.original"
+  static let quickSendEditDraftKey = "keyboard.quickSend.edit.draft"
 
   // 应用日志文件URL
   static let logFileURL = FileManager.default

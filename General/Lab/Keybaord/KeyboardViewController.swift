@@ -205,6 +205,15 @@ open class HamsterKeyboardViewController: KeyboardInputViewController {
     rimeContext: rimeContext
   )
 
+  func openMainAppForQuickSendEdit(originalText: String) {
+    let defaults = UserDefaults.hamsterSettingsDefault
+    defaults.set(originalText, forKey: AppConstants.quickSendEditOriginalKey)
+    defaults.set(originalText, forKey: AppConstants.quickSendEditDraftKey)
+
+    guard let url = URL(string: AppConstants.quickSendEditURL) else { return }
+    extensionContext?.open(url, completionHandler: nil)
+  }
+
   private func setupAppSettings() {
     self.pairsSymbols = self.appSettings.pairsOfSymbols.reduce([String: String]()) {
       let pair = $1.trimmingCharacters(in: .whitespacesAndNewlines).chars
@@ -422,6 +431,25 @@ open class HamsterKeyboardViewController: KeyboardInputViewController {
     Logger.shared.log.debug("set keyboard: \(type)")
     keyboardContext.keyboardType = type
   }
+
+  var isQuickSendEditorActive: Bool {
+    appSettings.keyboardStatus == .quickSendEditor
+  }
+
+  func appendQuickSendEditorText(_ text: String) {
+    guard isQuickSendEditorActive else { return }
+    appSettings.quickSendEditorDraftText.append(text)
+  }
+
+  func deleteQuickSendEditorBackward() {
+    guard isQuickSendEditorActive else { return }
+    guard !appSettings.quickSendEditorDraftText.isEmpty else { return }
+    appSettings.quickSendEditorDraftText.removeLast()
+  }
+
+  var quickSendEditorContextText: String {
+    isQuickSendEditorActive ? appSettings.quickSendEditorDraftText : (self.textDocumentProxy.documentContextBeforeInput ?? "")
+  }
 }
 
 extension HamsterKeyboardViewController {
@@ -601,8 +629,8 @@ extension HamsterKeyboardViewController {
       NSLog("[RWKV][selectCandidate] 检测到 RWKV 联想词，直接上屏")
       self.inputTextPatch(selectedText)
       self.rimeContext.resetRimeOnly()
-      // Use actual text field content as the prompt for next inference
-      let context = self.textDocumentProxy.documentContextBeforeInput ?? ""
+      // Use current editor/host content as the prompt for next inference
+      let context = self.quickSendEditorContextText
       NSLog("[RWKV][selectCandidate] RWKV 联想词上屏完成，当前上下文='\(context)'")
       self.rimeContext.updateSuggestionsWithRWKV(context: context)
       return true
@@ -648,9 +676,18 @@ extension HamsterKeyboardViewController {
       // 特殊功能键处理
       switch keyCode {
       case XK_Return:
-        self.textDocumentProxy.insertText(.newline)
+        if self.isQuickSendEditorActive {
+          self.appendQuickSendEditorText(.newline)
+        } else {
+          self.textDocumentProxy.insertText(.newline)
+        }
         handled = true
       case XK_BackSpace: // 退格
+        if self.isQuickSendEditorActive {
+          self.deleteQuickSendEditorBackward()
+          handled = true
+          break
+        }
         let beforeInput = self.textDocumentProxy.documentContextBeforeInput ?? ""
         let afterInput = self.textDocumentProxy.documentContextAfterInput ?? ""
         // 光标可以居中的符号，成对删除
@@ -662,10 +699,18 @@ extension HamsterKeyboardViewController {
         }
         handled = true
       case XK_Tab:
-        self.textDocumentProxy.insertText(.tab)
+        if self.isQuickSendEditorActive {
+          self.appendQuickSendEditorText(.tab)
+        } else {
+          self.textDocumentProxy.insertText(.tab)
+        }
         handled = true
       case XK_space:
-        self.textDocumentProxy.insertText(.space)
+        if self.isQuickSendEditorActive {
+          self.appendQuickSendEditorText(.space)
+        } else {
+          self.textDocumentProxy.insertText(.space)
+        }
         handled = true
       default:
         break
@@ -689,7 +734,7 @@ extension HamsterKeyboardViewController {
     // 如不存在候选字,则重置输入法（保留RWKV历史）
     if !status.isComposing {
       self.rimeContext.resetRimeOnly()
-      let context = self.textDocumentProxy.documentContextBeforeInput ?? ""
+      let context = self.quickSendEditorContextText
       self.rimeContext.updateSuggestionsWithRWKV(context: context)
       return
     }
@@ -785,6 +830,11 @@ extension HamsterKeyboardViewController {
   // 上屏补丁
   func inputTextPatch(_ text: String, _ rimeHandled: Bool = true) {
     let pairKeys = self.getPairSymbols(text)
+    if self.isQuickSendEditorActive {
+      self.appendQuickSendEditorText(pairKeys)
+      return
+    }
+
     if rimeHandled, self.appSettings.enableInputEmbeddedMode, !self.rimeContext.asciiMode {
       let selectText = self.textDocumentProxy.selectedText ?? ""
 
