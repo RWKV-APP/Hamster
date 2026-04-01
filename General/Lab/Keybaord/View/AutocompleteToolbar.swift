@@ -39,6 +39,10 @@ struct HamsterAutocompleteToolbar: View {
     return colorSchema.backColor == .clear ? Color.standardButtonForeground(for: keyboardContext) : colorSchema.backColor
   }
 
+  var hasKeyboardFullAccess: Bool {
+    actionHandler.hamsterKeyboardController?.hasFullAccess ?? false
+  }
+
   // 候选栏下拉箭头
   var candidateBarView: some View {
     CandidateBarArrowButton(
@@ -102,9 +106,7 @@ struct HamsterAutocompleteToolbar: View {
 
   // 当前条件下显示剪贴板按钮
   var shouldShowClipboardButton: Bool {
-    appSettings.keyboardStatus == .normal &&
-      rimeContext.suggestions.isEmpty &&
-      clipboardPanelState.hasClipboardContent
+    appSettings.keyboardStatus == .normal && rimeContext.suggestions.isEmpty
   }
 
   // 水平候选区
@@ -198,6 +200,7 @@ struct HamsterAutocompleteToolbar: View {
       keyboardSize: keyboardSize,
       candidateBarHeight: appSettings.candidateBarHeight,
       foregroundColor: foregroundColor,
+      showFullAccessTip: !hasKeyboardFullAccess,
       onClose: {
         withAnimation {
           appSettings.keyboardStatus = .normal
@@ -331,26 +334,46 @@ private final class ClipboardPanelState: ObservableObject {
   @Published var clipboardItems: [String] = []
   @Published var quickSendItems: [String] = []
   @Published var selectedTab: ClipboardPanelTab = .clipboard
+  @Published var hasClipboardContent: Bool = false
 
   private let historyKey = "keyboard.clipboard.history"
   private let quickSendKey = "keyboard.quickSend.items"
+  private let suppressedClipboardValueKey = "keyboard.clipboard.suppressed.value"
   private let maxHistoryCount = 20
   private var suppressedClipboardValue: String?
+  private var clipboardChangedObserver: NSObjectProtocol?
 
   init() {
     clipboardItems = UserDefaults.hamsterSettingsDefault.stringArray(forKey: historyKey) ?? []
     quickSendItems = UserDefaults.hamsterSettingsDefault.stringArray(forKey: quickSendKey) ?? ["收到", "好的", "谢谢", "稍后回复"]
+    suppressedClipboardValue = UserDefaults.hamsterSettingsDefault.string(forKey: suppressedClipboardValueKey)
     if UserDefaults.hamsterSettingsDefault.stringArray(forKey: quickSendKey) == nil {
       UserDefaults.hamsterSettingsDefault.set(quickSendItems, forKey: quickSendKey)
     }
+    refreshClipboardIfNeeded()
+
+    clipboardChangedObserver = NotificationCenter.default.addObserver(
+      forName: UIPasteboard.changedNotification,
+      object: nil,
+      queue: .main
+    ) { [weak self] _ in
+      self?.refreshClipboardIfNeeded()
+    }
   }
 
-  var hasClipboardContent: Bool {
-    !(UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+  deinit {
+    if let clipboardChangedObserver {
+      NotificationCenter.default.removeObserver(clipboardChangedObserver)
+    }
   }
 
   func refreshClipboardIfNeeded() {
-    guard let value = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else {
+    let pasteboard = UIPasteboard.general
+    let value = pasteboard.string?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let hasReadableString = !(value?.isEmpty ?? true)
+    hasClipboardContent = hasReadableString || pasteboard.hasStrings
+
+    guard let value, !value.isEmpty else {
       return
     }
 
@@ -361,6 +384,7 @@ private final class ClipboardPanelState: ObservableObject {
     // 剪贴板内容发生变化后，解除抑制，允许新内容进入列表
     if let suppressedClipboardValue, suppressedClipboardValue != value {
       self.suppressedClipboardValue = nil
+      UserDefaults.hamsterSettingsDefault.removeObject(forKey: suppressedClipboardValueKey)
     }
 
     if clipboardItems.first == value {
@@ -394,6 +418,7 @@ private final class ClipboardPanelState: ObservableObject {
     UserDefaults.hamsterSettingsDefault.set(clipboardItems, forKey: historyKey)
     if UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines) == text {
       suppressedClipboardValue = text
+      UserDefaults.hamsterSettingsDefault.set(text, forKey: suppressedClipboardValueKey)
     }
   }
 
@@ -438,6 +463,7 @@ private struct ClipboardPanelView: View {
   let keyboardSize: CGSize
   let candidateBarHeight: CGFloat
   let foregroundColor: Color
+  let showFullAccessTip: Bool
   let onClose: () -> Void
   let onEditQuickSend: (String) -> Void
   let onSendText: (String) -> Void
@@ -465,6 +491,30 @@ private struct ClipboardPanelView: View {
         } else {
           VStack(spacing: 0) {
             header
+            if showFullAccessTip {
+              HStack(spacing: 8) {
+                Image(systemName: "info.circle.fill")
+                  .font(.system(size: 13))
+                  .foregroundColor(.accentColor)
+
+                Text("系统设置-App-RWKV输入法-键盘-允许完全访问")
+                  .font(.system(size: 12))
+                  .foregroundColor(.secondary)
+                  .multilineTextAlignment(.leading)
+
+                Spacer(minLength: 0)
+              }
+              .padding(.horizontal, 10)
+              .padding(.vertical, 8)
+              .background(Color(.tertiarySystemBackground))
+              .overlay(
+                RoundedRectangle(cornerRadius: 10)
+                  .stroke(Color(.separator).opacity(0.35), lineWidth: 0.5)
+              )
+              .cornerRadius(10)
+              .padding(.horizontal, 10)
+              .padding(.bottom, 6)
+            }
             listView
             Spacer(minLength: 0)
           }
